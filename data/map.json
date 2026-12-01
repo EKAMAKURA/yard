@@ -1,0 +1,795 @@
+{
+ "note": "YOKOHAMA YARD の地図。x,y は地図画像（1000×2200）上の位置。walk は徒歩でつながる2点。lines は路線ごとの駅の並び（toyoko=東横・みなとみらい線、jr=JR、blue=地下鉄ブルーライン、ship=シーバス、air=ロープウェイ、bus=シャトルバス。空とバスは怪盗専用。探偵は徒歩・電車（となりの駅まで）・船を使える）。",
+ "nodes": [
+  {
+   "id": "yokohama",
+   "name": "横浜駅",
+   "x": 150,
+   "y": 1020,
+   "stops": [
+    "toyoko",
+    "jr",
+    "blue"
+   ],
+   "no": 17
+  },
+  {
+   "id": "bayq",
+   "name": "ベイクォーター",
+   "x": 330,
+   "y": 990,
+   "stops": [
+    "ship"
+   ],
+   "no": 16
+  },
+  {
+   "id": "shintaka",
+   "name": "新高島",
+   "x": 250,
+   "y": 1160,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 19
+  },
+  {
+   "id": "rinko",
+   "name": "臨港パーク",
+   "x": 560,
+   "y": 1150,
+   "stops": [],
+   "no": 20
+  },
+  {
+   "id": "mmst",
+   "name": "みなとみらい駅",
+   "x": 400,
+   "y": 1280,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 22
+  },
+  {
+   "id": "landmark",
+   "name": "ランドマークタワー",
+   "x": 300,
+   "y": 1380,
+   "stops": [],
+   "no": 24
+  },
+  {
+   "id": "kanransha",
+   "name": "観覧車",
+   "x": 520,
+   "y": 1360,
+   "stops": [],
+   "no": 25
+  },
+  {
+   "id": "sakuragi",
+   "name": "桜木町",
+   "x": 200,
+   "y": 1480,
+   "stops": [
+    "jr",
+    "blue",
+    "air"
+   ],
+   "no": 27
+  },
+  {
+   "id": "cupnoodle",
+   "name": "カップヌードルミュージアム",
+   "x": 640,
+   "y": 1280,
+   "stops": [],
+   "no": 23
+  },
+  {
+   "id": "hammer",
+   "name": "ハンマーヘッド",
+   "x": 860,
+   "y": 1360,
+   "stops": [
+    "ship"
+   ],
+   "no": 26
+  },
+  {
+   "id": "unga",
+   "name": "運河パーク",
+   "x": 560,
+   "y": 1480,
+   "stops": [
+    "air"
+   ],
+   "no": 28
+  },
+  {
+   "id": "akarenga",
+   "name": "赤レンガ倉庫",
+   "x": 800,
+   "y": 1480,
+   "stops": [
+    "ship",
+    "bus"
+   ],
+   "no": 29
+  },
+  {
+   "id": "bashamichi",
+   "name": "馬車道",
+   "x": 400,
+   "y": 1600,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 31
+  },
+  {
+   "id": "kannai",
+   "name": "関内",
+   "x": 250,
+   "y": 1700,
+   "stops": [
+    "jr",
+    "blue"
+   ],
+   "no": 33
+  },
+  {
+   "id": "stadium",
+   "name": "横浜スタジアム",
+   "x": 420,
+   "y": 1800,
+   "stops": [],
+   "no": 38
+  },
+  {
+   "id": "nihonodori",
+   "name": "日本大通り",
+   "x": 540,
+   "y": 1720,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 36
+  },
+  {
+   "id": "zounohana",
+   "name": "象の鼻パーク",
+   "x": 700,
+   "y": 1640,
+   "stops": [],
+   "no": 32
+  },
+  {
+   "id": "osanbashi",
+   "name": "大さん橋",
+   "x": 880,
+   "y": 1680,
+   "stops": [],
+   "no": 35
+  },
+  {
+   "id": "yamashita",
+   "name": "山下公園",
+   "x": 780,
+   "y": 1830,
+   "stops": [
+    "ship"
+   ],
+   "no": 39
+  },
+  {
+   "id": "marine",
+   "name": "マリンタワー",
+   "x": 700,
+   "y": 1940,
+   "stops": [],
+   "no": 41
+  },
+  {
+   "id": "chukagai",
+   "name": "中華街",
+   "x": 540,
+   "y": 1900,
+   "stops": [],
+   "no": 40
+  },
+  {
+   "id": "motomachi",
+   "name": "元町・中華街駅",
+   "x": 640,
+   "y": 2020,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 43
+  },
+  {
+   "id": "ishikawa",
+   "name": "石川町",
+   "x": 380,
+   "y": 1960,
+   "stops": [
+    "jr"
+   ],
+   "no": 42
+  },
+  {
+   "id": "minato",
+   "name": "港の見える丘公園",
+   "x": 850,
+   "y": 2030,
+   "stops": [],
+   "no": 44
+  },
+  {
+   "id": "shinyoko",
+   "name": "新横浜",
+   "x": 230,
+   "y": 300,
+   "stops": [
+    "jr",
+    "blue",
+    "bus"
+   ],
+   "no": 4
+  },
+  {
+   "id": "nissan",
+   "name": "日産スタジアム",
+   "x": 140,
+   "y": 180,
+   "stops": [],
+   "no": 1
+  },
+  {
+   "id": "arena",
+   "name": "横浜アリーナ",
+   "x": 380,
+   "y": 190,
+   "stops": [],
+   "no": 2
+  },
+  {
+   "id": "ramen",
+   "name": "ラーメン博物館",
+   "x": 420,
+   "y": 360,
+   "stops": [],
+   "no": 5
+  },
+  {
+   "id": "kikuna",
+   "name": "菊名",
+   "x": 580,
+   "y": 270,
+   "stops": [
+    "toyoko",
+    "jr"
+   ],
+   "no": 3
+  },
+  {
+   "id": "kishine",
+   "name": "岸根公園",
+   "x": 200,
+   "y": 430,
+   "stops": [
+    "blue"
+   ],
+   "no": 6
+  },
+  {
+   "id": "katakura",
+   "name": "片倉町",
+   "x": 150,
+   "y": 560,
+   "stops": [
+    "blue"
+   ],
+   "no": 9
+  },
+  {
+   "id": "mitsukami",
+   "name": "三ツ沢上町",
+   "x": 130,
+   "y": 690,
+   "stops": [
+    "blue"
+   ],
+   "no": 12
+  },
+  {
+   "id": "mitsushimo",
+   "name": "三ツ沢下町",
+   "x": 140,
+   "y": 820,
+   "stops": [
+    "blue"
+   ],
+   "no": 14
+  },
+  {
+   "id": "myorenji",
+   "name": "妙蓮寺",
+   "x": 560,
+   "y": 400,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 7
+  },
+  {
+   "id": "hakuraku",
+   "name": "白楽",
+   "x": 500,
+   "y": 540,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 10
+  },
+  {
+   "id": "higashihakuraku",
+   "name": "東白楽",
+   "x": 460,
+   "y": 670,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 11
+  },
+  {
+   "id": "tammachi",
+   "name": "反町",
+   "x": 330,
+   "y": 820,
+   "stops": [
+    "toyoko"
+   ],
+   "no": 15
+  },
+  {
+   "id": "oguchi",
+   "name": "大口",
+   "x": 780,
+   "y": 430,
+   "stops": [
+    "jr"
+   ],
+   "no": 8
+  },
+  {
+   "id": "higashikanagawa",
+   "name": "東神奈川",
+   "x": 620,
+   "y": 760,
+   "stops": [
+    "jr"
+   ],
+   "no": 13
+  },
+  {
+   "id": "karena",
+   "name": "Kアリーナ",
+   "x": 470,
+   "y": 1080,
+   "stops": [],
+   "no": 18
+  },
+  {
+   "id": "takashima",
+   "name": "高島町",
+   "x": 120,
+   "y": 1270,
+   "stops": [
+    "blue"
+   ],
+   "no": 21
+  },
+  {
+   "id": "nogeyama",
+   "name": "野毛山動物園",
+   "x": 130,
+   "y": 1600,
+   "stops": [],
+   "no": 30
+  },
+  {
+   "id": "isezaki",
+   "name": "伊勢佐木長者町",
+   "x": 150,
+   "y": 1830,
+   "stops": [
+    "blue"
+   ],
+   "no": 37
+  },
+  {
+   "id": "kaiko",
+   "name": "開港記念会館",
+   "x": 400,
+   "y": 1710,
+   "stops": [],
+   "no": 34
+  },
+  {
+   "id": "bochi",
+   "name": "外国人墓地",
+   "x": 760,
+   "y": 2110,
+   "stops": [],
+   "no": 45
+  }
+ ],
+ "walk": [
+  [
+   "yokohama",
+   "bayq"
+  ],
+  [
+   "yokohama",
+   "shintaka"
+  ],
+  [
+   "bayq",
+   "shintaka"
+  ],
+  [
+   "shintaka",
+   "mmst"
+  ],
+  [
+   "shintaka",
+   "rinko"
+  ],
+  [
+   "mmst",
+   "rinko"
+  ],
+  [
+   "mmst",
+   "landmark"
+  ],
+  [
+   "mmst",
+   "kanransha"
+  ],
+  [
+   "landmark",
+   "sakuragi"
+  ],
+  [
+   "landmark",
+   "kanransha"
+  ],
+  [
+   "kanransha",
+   "cupnoodle"
+  ],
+  [
+   "kanransha",
+   "unga"
+  ],
+  [
+   "rinko",
+   "cupnoodle"
+  ],
+  [
+   "cupnoodle",
+   "hammer"
+  ],
+  [
+   "cupnoodle",
+   "unga"
+  ],
+  [
+   "hammer",
+   "akarenga"
+  ],
+  [
+   "unga",
+   "akarenga"
+  ],
+  [
+   "sakuragi",
+   "bashamichi"
+  ],
+  [
+   "unga",
+   "bashamichi"
+  ],
+  [
+   "bashamichi",
+   "kannai"
+  ],
+  [
+   "bashamichi",
+   "nihonodori"
+  ],
+  [
+   "kannai",
+   "stadium"
+  ],
+  [
+   "stadium",
+   "nihonodori"
+  ],
+  [
+   "nihonodori",
+   "zounohana"
+  ],
+  [
+   "akarenga",
+   "zounohana"
+  ],
+  [
+   "zounohana",
+   "osanbashi"
+  ],
+  [
+   "zounohana",
+   "yamashita"
+  ],
+  [
+   "osanbashi",
+   "yamashita"
+  ],
+  [
+   "nihonodori",
+   "chukagai"
+  ],
+  [
+   "stadium",
+   "chukagai"
+  ],
+  [
+   "stadium",
+   "ishikawa"
+  ],
+  [
+   "chukagai",
+   "ishikawa"
+  ],
+  [
+   "chukagai",
+   "yamashita"
+  ],
+  [
+   "yamashita",
+   "marine"
+  ],
+  [
+   "marine",
+   "chukagai"
+  ],
+  [
+   "marine",
+   "motomachi"
+  ],
+  [
+   "chukagai",
+   "motomachi"
+  ],
+  [
+   "motomachi",
+   "ishikawa"
+  ],
+  [
+   "motomachi",
+   "minato"
+  ],
+  [
+   "marine",
+   "minato"
+  ],
+  [
+   "nissan",
+   "shinyoko"
+  ],
+  [
+   "shinyoko",
+   "arena"
+  ],
+  [
+   "shinyoko",
+   "ramen"
+  ],
+  [
+   "arena",
+   "ramen"
+  ],
+  [
+   "arena",
+   "kikuna"
+  ],
+  [
+   "ramen",
+   "kikuna"
+  ],
+  [
+   "shinyoko",
+   "kishine"
+  ],
+  [
+   "kishine",
+   "katakura"
+  ],
+  [
+   "katakura",
+   "mitsukami"
+  ],
+  [
+   "mitsukami",
+   "mitsushimo"
+  ],
+  [
+   "mitsushimo",
+   "yokohama"
+  ],
+  [
+   "mitsushimo",
+   "tammachi"
+  ],
+  [
+   "tammachi",
+   "yokohama"
+  ],
+  [
+   "tammachi",
+   "higashihakuraku"
+  ],
+  [
+   "higashihakuraku",
+   "hakuraku"
+  ],
+  [
+   "hakuraku",
+   "myorenji"
+  ],
+  [
+   "myorenji",
+   "kikuna"
+  ],
+  [
+   "kikuna",
+   "oguchi"
+  ],
+  [
+   "oguchi",
+   "higashikanagawa"
+  ],
+  [
+   "higashihakuraku",
+   "higashikanagawa"
+  ],
+  [
+   "higashikanagawa",
+   "bayq"
+  ],
+  [
+   "kishine",
+   "hakuraku"
+  ],
+  [
+   "myorenji",
+   "oguchi"
+  ],
+  [
+   "yokohama",
+   "takashima"
+  ],
+  [
+   "takashima",
+   "shintaka"
+  ],
+  [
+   "takashima",
+   "sakuragi"
+  ],
+  [
+   "sakuragi",
+   "nogeyama"
+  ],
+  [
+   "nogeyama",
+   "isezaki"
+  ],
+  [
+   "isezaki",
+   "kannai"
+  ],
+  [
+   "isezaki",
+   "ishikawa"
+  ],
+  [
+   "kannai",
+   "kaiko"
+  ],
+  [
+   "kaiko",
+   "bashamichi"
+  ],
+  [
+   "kaiko",
+   "nihonodori"
+  ],
+  [
+   "karena",
+   "bayq"
+  ],
+  [
+   "karena",
+   "shintaka"
+  ],
+  [
+   "karena",
+   "rinko"
+  ],
+  [
+   "bochi",
+   "minato"
+  ],
+  [
+   "bochi",
+   "motomachi"
+  ]
+ ],
+ "lines": {
+  "toyoko": [
+   "kikuna",
+   "myorenji",
+   "hakuraku",
+   "higashihakuraku",
+   "tammachi",
+   "yokohama",
+   "shintaka",
+   "mmst",
+   "bashamichi",
+   "nihonodori",
+   "motomachi"
+  ],
+  "jr": [
+   "shinyoko",
+   "kikuna",
+   "oguchi",
+   "higashikanagawa",
+   "yokohama",
+   "sakuragi",
+   "kannai",
+   "ishikawa"
+  ],
+  "blue": [
+   "shinyoko",
+   "kishine",
+   "katakura",
+   "mitsukami",
+   "mitsushimo",
+   "yokohama",
+   "takashima",
+   "sakuragi",
+   "kannai",
+   "isezaki"
+  ],
+  "ship": [
+   "bayq",
+   "hammer",
+   "akarenga",
+   "yamashita"
+  ],
+  "air": [
+   "sakuragi",
+   "unga"
+  ],
+  "bus": [
+   "shinyoko",
+   "akarenga"
+  ]
+ }
+}
