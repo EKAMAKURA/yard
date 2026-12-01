@@ -55,7 +55,7 @@ input.in, select.in { width: 100%; font: inherit; font-size: 18px; padding: 10px
 .rolecard.det { background: var(--cream); color: var(--navy); border-color: var(--navy); }
 .rolecard small { font-size: 13px; }
 /* 地図 */
-.mapbox { position: relative; height: 56vh; min-height: 300px; border: 3px solid var(--navy); border-radius: 14px; overflow: hidden; background: var(--sea); touch-action: none; }
+.mapbox { position: relative; height: 50vh; min-height: 280px; border: 3px solid var(--navy); border-radius: 14px; overflow: hidden; background: var(--sea); touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .mapinner { position: absolute; left: 0; top: 0; width: 1000px; height: 2200px; transform-origin: 0 0; }
 .mapinner > div { position: absolute; left: 0; top: 0; width: 1000px; height: 2200px; }
 .mapinner svg { display: block; }
@@ -67,7 +67,8 @@ input.in, select.in { width: 100%; font: inherit; font-size: 18px; padding: 10px
 .tk.walk { background: #fffdf6; } .tk.train { background: #dbe6f7; } .tk.ship { background: #f6d9d3; } .tk.air { background: #e7d8f0; } .tk.bus { background: #f4e5b8; }
 .tk.rev { box-shadow: 0 0 0 2px var(--shu); }
 .dests { display: flex; flex-wrap: wrap; gap: 6px; }
-.dests button { font-size: 15px; padding: 6px 10px; min-height: 44px; }
+.dests { gap: 8px; }
+.dests button { font-size: 16px; padding: 8px 12px; min-height: 52px; }
 .dests button.sel { background: var(--navy); color: var(--cream); }
 .timebar { flex: 1; height: 10px; border-radius: 5px; background: #ddd3bd; overflow: hidden; border: 2px solid var(--navy); }
 .timebar i { display: block; height: 100%; background: var(--yellow); width: 100%; }
@@ -276,7 +277,8 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     doubles: (d) => Math.min(2, Math.max(0, d - 2)), // 2回動ける札
     revealEvery: 4,                                  // 公開は4の倍数のターン
     trainThief: 2, trainDet: 1,                      // 電車で動ける駅の数
-    limit: { start: 30000, thief: 15000, det: 30000, revealShow: 3000, open: 15000, lostGrace: 20000 },
+    limit: { start: 40000, thief: 25000, det: 40000, // 考える時間（遊んだ感想で各10秒のばした、2026-12-01）
+             revealShow: 3000, open: 15000, lostGrace: 20000 },
   };
   /** 探偵 d 人の設定 {turns, doubles, reveals[]} */
   function settingsFor(d) {
@@ -407,7 +409,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   const Y = isNode ? require('./rules.js') : root.YYR;
   const C = Y.CONFIG;
 
-  const ENGINE_VER = 1;
+  const ENGINE_VER = 2; // 2: 考える時間を各10秒のばした（2026-12-01）
   const KINDS = ['start', 'move', 'caught', 'stuck', 'end', 'to', 'lost'];
   const SECRET_KINDS = ['caught', 'stuck', 'end'];
 
@@ -911,7 +913,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   'use strict';
   // ======== 設定 ========
   const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const VERSION = 'v1.0.0';
+  const VERSION = 'v1.1.0';
   // =====================
   const F = window.FAMNET, G2 = window.GAME, E = window.YYE, Y = window.YYR, CPU = window.YYC;
   const MAP = window.YY_MAP, MAPSVG = window.YY_MAPSVG || '';
@@ -1188,8 +1190,28 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   setInterval(() => { if (S.db) S.db.ensureOpen(70000); }, 20000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !S.db) return;
-    S.db.ensureOpen(30000); heartbeat();
+    S.db.ensureOpen(30000); heartbeat(); watchFeed();
   });
+  const stable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x));
+  const localTable = (tid) => (S.tree && S.tree.tables && S.tree.tables[tid] != null ? S.tree.tables[tid] : null);
+  async function watchFeed() {
+    const db = S.db, tid = S.view && S.view.table && S.view.table.id;
+    if (S.watching || S.practice || !db || !db.ready || !tid || document.visibilityState === 'hidden') return;
+    S.watching = true;
+    try {
+      const r1 = await db.get('tables/' + tid);
+      if (db !== S.db || stable(r1) === stable(localTable(tid))) return;
+      await new Promise((ok) => setTimeout(ok, 1500)); // 書いた直後の行きちがいは待てば届く
+      const r2 = await db.get('tables/' + tid);
+      if (db !== S.db || stable(r2) === stable(localTable(tid))) return;
+      console.warn('受信が遅れています。つなぎ直します');
+      db.listen(db.onChange, db.onStatus);
+      if (!S.resynced) { S.resynced = true; toast('受信が遅れていたので、つなぎ直しました'); }
+    } catch (e) {
+      console.warn('受信の見張り: 読み出しに失敗', e);
+    } finally { S.watching = false; }
+  }
+  setInterval(watchFeed, 5000);
   function onTree(tree) {
     S.tree = tree;
     try { S.view = G2.derive(tree, GM); } catch (e) { fail(e); }
@@ -1406,8 +1428,10 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     const apply = () => { inner.style.transform = 'translate(' + cam.x + 'px,' + cam.y + 'px) scale(' + cam.s + ')'; };
     const size = () => ({ w: box.clientWidth || 360, h: box.clientHeight || 460 });
     const clamp = () => { const { w, h: hh } = size(); cam.s = Math.max(Math.min(w / 1000, hh / 2200) * 0.95, Math.min(2.2, cam.s)); cam.x = Math.min(w * 0.5, Math.max(w * 0.5 - 1000 * cam.s, cam.x)); cam.y = Math.min(hh * 0.5, Math.max(hh * 0.5 - 2200 * cam.s, cam.y)); };
+    const touching = () => pointers.size > 0;
     const fit = () => { const { w, h: hh } = size(); cam.s = Math.min(w / 1000, hh / 2200); cam.x = (w - 1000 * cam.s) / 2; cam.y = (hh - 2200 * cam.s) / 2; apply(); };
     const focus = (ids) => {
+      if (touching()) return; // 指で動かしている最中は寄せない
       const pts = ids.map((i) => GM.byId[i]).filter(Boolean);
       if (!pts.length) return;
       const { w, h: hh } = size();
@@ -1418,15 +1442,22 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
       clamp(); apply();
     };
     // 指で拡大・移動（1本指で移動、2本指で拡大）。PC はホイールで拡大
-    const pts = new Map();
-    let moved = 0, last = null;
+    // タップと移動の区別: 指が出発点から SLOP px 以上離れたら移動。それまでは地図を動かさない（指のぶれでタップが消えないように）
+    const SLOP = 12;
+    const pts = new Map(), pointers = pts;
+    let start = null, panning = false, last = null;
+    let tapSet = []; // いま選べる場所（タップを近くの場所に吸い寄せる）
     const capture = (id) => { try { if (box.setPointerCapture && !(box.hasPointerCapture && box.hasPointerCapture(id))) box.setPointerCapture(id); } catch (x) { console.warn(x); } };
-    box.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; last = null; if (pts.size >= 2) for (const id of pts.keys()) capture(id); });
+    box.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) { start = { x: e.clientX, y: e.clientY }; panning = false; } last = null; if (pts.size >= 2) { panning = true; for (const id of pts.keys()) capture(id); } });
+    box.addEventListener('gesturestart', (e) => { e.preventDefault(); }); // iPhone: 2本指でページ全体が拡大されないように
     box.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return;
       const prev = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 1) { cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y); if (moved > 10) capture(e.pointerId); }
-      else if (pts.size === 2) {
+      if (pts.size === 1) {
+        if (!panning && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= SLOP) { panning = true; capture(e.pointerId); cam.x += e.clientX - start.x; cam.y += e.clientY - start.y; }
+        else if (panning) { cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; }
+        else return;
+      } else if (pts.size === 2) {
         const [a, b] = Array.from(pts.values());
         const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         if (last) {
@@ -1435,7 +1466,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
           const ns = Math.max(0.15, Math.min(2.2, cam.s * k));
           cam.x = ox - (ox - cam.x) * (ns / cam.s) + (mx - last.mx); cam.y = oy - (oy - cam.y) * (ns / cam.s) + (my - last.my); cam.s = ns;
         }
-        last = { d, mx, my }; moved = 99;
+        last = { d, mx, my };
       }
       clamp(); apply();
     });
@@ -1443,9 +1474,18 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     box.addEventListener('wheel', (e) => { e.preventDefault(); const r = box.getBoundingClientRect(); const ox = e.clientX - r.left, oy = e.clientY - r.top; const ns = Math.max(0.15, Math.min(2.2, cam.s * (e.deltaY < 0 ? 1.15 : 0.87))); cam.x = ox - (ox - cam.x) * (ns / cam.s); cam.y = oy - (oy - cam.y) * (ns / cam.s); cam.s = ns; clamp(); apply(); }, { passive: false });
     box.addEventListener('click', (e) => {
-      if (moved > 10 || !onTap) return;
-      const t = e.target && e.target.closest ? e.target.closest('[data-node]') : null;
-      if (t) onTap(t.getAttribute('data-node'));
+      if (panning || !onTap) return;
+      // 選べる場所のうち、指の位置にいちばん近いもの（画面で半径およそ36px以内）
+      let id = null;
+      if (tapSet.length && typeof e.clientX === 'number' && box.getBoundingClientRect) {
+        const r = box.getBoundingClientRect();
+        const mx = (e.clientX - r.left - cam.x) / cam.s, my = (e.clientY - r.top - cam.y) / cam.s;
+        let best = Infinity;
+        for (const i of tapSet) { const n = GM.byId[i]; if (!n) continue; const d = Math.hypot(n.x - mx, n.y - my); if (d < best) { best = d; id = i; } }
+        if (best > Math.max(40, 36 / cam.s)) id = null;
+      }
+      if (!id) { const t = e.target && e.target.closest ? e.target.closest('[data-node]') : null; if (t) id = t.getAttribute('data-node'); }
+      if (id) onTap(id);
     });
     const tools = h('div', { class: 'maptools', onpointerdown: (e) => { if (e.stopPropagation) e.stopPropagation(); } }, h('button', { class: 'sub', onclick: (e) => { if (e.stopPropagation) e.stopPropagation(); fit(); } }, '全体図を見る'));
     box.append(tools);
@@ -1453,6 +1493,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     const update = (o) => {
       o = o || {};
       const reach = new Set(o.reach || []), poss = new Set(o.poss || []), sel = new Set(o.selected || []);
+      tapSet = o.reach || [];
       let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 2200" width="1000" height="2200">';
       if (o.route && o.route.length > 1) s += '<polyline points="' + o.route.map((i) => GM.byId[i].x + ',' + GM.byId[i].y).join(' ') + '" fill="none" stroke="#c8402a" stroke-width="8" stroke-dasharray="14 10" stroke-linecap="round"/>';
       for (const n of MAP.nodes) {
@@ -1509,15 +1550,30 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   const lastReveal = (st) => { for (let i = st.trail.length - 1; i >= 0; i--) if (st.trail[i].at) return st.trail[i]; return null; };
   const nextReveal = (st) => st.cfg.reveals.find((t) => t > st.t || (t === st.t && st.phase === 'thief'));
 
+  // 地図を横にすべらせたときの「戻る」（iPhone の左端スワイプ・Android の戻るジェスチャー）でページから出ないように、
+  // ゲーム中は履歴を1つ足しておく。戻ると、その足した分だけが消える（ページはそのまま）
+  const inGame = () => !!(S.practice || (S.db && S.db.ready && S.view && S.view.table && !S.page));
+  function guardHistory() {
+    if (!inGame() || !history.pushState) return;
+    if (!(history.state && history.state.yyGuard)) history.pushState({ yyGuard: 1 }, '');
+  }
+  window.addEventListener('popstate', () => {
+    if (inGame()) { guardHistory(); toast('ゲーム中は戻れません。やめるときは画面の下の「' + (S.practice ? '練習をやめる' : 'ゲームを中止して待合室に戻す') + '」'); }
+    else if (!history.state) history.back(); // ゲームが終わったあとの戻るは、そのまま前のページへ
+  });
+  document.addEventListener('click', guardHistory, true); // タップのあとに足す（タップなしで足した履歴はブラウザが飛ばすことがある）
+
   function renderGame() {
+    guardHistory();
     const { table } = cur();
     show('game:' + table.id, (root) => {
       const head = h('div');
       const tbar = timerEl();
       const map = mapView((id) => tapNode(id));
       const body = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+      const status = h('div', { class: 'note center' }); // 探偵の決定のそろい具合（本文とは別に書きかえる）
       const foot = h('div', { class: 'center' });
-      put(root, head, tbar.el, map.el, body, foot);
+      put(root, head, tbar.el, map.el, body, status, foot);
       let lastMark = null, lastSig = '', lastBody = '', lastPast = false;
       setTimeout(() => { const { st } = cur(); if (st) map.focus(focusIds(st)); }, 0);
       return () => {
@@ -1547,9 +1603,10 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
         if (sig !== lastSig) { lastSig = sig; map.update(o); }
         // 本文
         const past = !S.practice && st.deadline != null && now() >= st.deadline;
-        const bsig = JSON.stringify([st.mark, st.picks, st.pos, st.trail.length, st.doublesLeft, st.result, S.sel, S.tentative, S.useDouble, thiefAt, past]);
+        const bsig = JSON.stringify([st.mark, st.picks[S.me] || null, st.pos, st.trail.length, st.doublesLeft, st.result, S.sel, S.tentative, S.useDouble, thiefAt, past]);
         if (bsig !== lastBody) { lastBody = bsig; body.replaceChildren(...phaseBody(table, st, meThief, meDet, thiefAt)); }
         lastPast = past;
+        status.textContent = st.phase === 'det' ? '決定: ' + st.dets.map((q) => detColor(st, q)[1] + (st.picks[q] && st.picks[q].to != null ? '✓' : '…')).join('　') : '';
         foot.replaceChildren(abortButton(table, st), S.practice ? null : h('div', { class: 'note', text: connText() }));
         S.tick = () => {
           const c = cur(); if (!c.st) return;
@@ -1643,7 +1700,6 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
             h('button', { class: S.tentative === 'stay' ? 'sel' : 'sub', onclick: () => { S.tentative = 'stay'; render(); } }, 'ここにとどまる')),
           h('button', { disabled: !S.tentative || past, onclick: () => act(async () => { const ok = await writePick(S.tentative); if (ok) { SFX.put(); S.tentative = null; } }, 'pick') }, S.tentative ? '決定（' + (S.tentative === 'stay' ? 'とどまる' : nodeName(S.tentative)) + '）' : '決定')));
       } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: '探偵が相談しています…' })));
-      out.push(h('div', { class: 'note center', text: '決定: ' + st.dets.map((q) => detColor(st, q)[1] + (st.picks[q] && st.picks[q].to != null ? '✓' : '…')).join('　') }));
     } else if (st.phase === 'open') {
       out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: '最後のターンが終わりました' }), h('div', { class: 'note', text: '怪盗の封を開けて、逃げ道を確かめています…' })));
     } else if (st.phase === 'final') out.push(...resultBody(table, st));
