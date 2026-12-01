@@ -282,3 +282,33 @@ test('実装レビューの追加: 開けられない秘密は無視・探偵の
   st = g.add({ p: 'a', k: 'lost' });
   assert.equal(st.result.winner, 'det'); assert.equal(st.result.why, 'lost');
 });
+
+test('時間制限なし（U7）: はじめ・怪盗・探偵に締め切りなし。to・lost は効かない。探偵は全員そろうまで待つ。open は時間制限あり', () => {
+  const G2 = require('../src/game.js');
+  const g = game(metaOf({ untimed: true }));
+  let st = g.R();
+  assert.equal(st.deadline, null, 'はじめの場所に締め切りなし');
+  assert.equal(G2.thiefDuty(G, st, SECRET, T0 + 10 * 3600e3, () => 0), null, '怪盗の端末が自動ではじめの場所を書かない');
+  g.at(T0 + 3600e3); st = g.add({ p: 'a', k: 'lost' });
+  assert.equal(st.phase, 'start', '1時間たっても lost は効かない');
+  st = g.start('unga');
+  assert.equal(st.phase, 'thief'); assert.equal(st.deadline, null);
+  assert.equal(G2.thiefDuty(G, st, SECRET, T0 + 99 * 3600e3, () => 0), null, '怪盗の端末が自動で動かない');
+  assert.equal(G2.duty(null, { log: g.rec.log, after: null }, st, T0 + 99 * 3600e3), null, 'だれも時間切れを書かない');
+  g.tick(3600e3); st = g.add({ p: 'a', k: 'lost' });
+  assert.equal(st.phase, 'thief', '怪盗の番の lost は効かない');
+  g.tick(3600e3); st = g.move([['air', 'sakuragi']]);
+  assert.equal(st.phase, 'det', '1時間あとでも怪盗の記録は有効'); assert.equal(st.deadline, null);
+  g.tick(3600e3); st = g.add({ p: 'x', k: 'to' });
+  assert.equal(st.phase, 'det', 'to は効かない');
+  st = g.pick('a', 'stay');
+  assert.equal(st.phase, 'det', '1人だけでは進まない');
+  g.tick(3600e3); st = g.pick('b', 'stay');
+  assert.equal(st.phase, 'thief', '全員そろったら進む'); assert.equal(st.t, 2);
+  // 最後まで進めて open は時間制限あり（怪盗の端末が自動で開ける場面）
+  for (let t = 2; t <= 16; t++) { g.tick(1000); st = g.move([['air', t % 2 ? 'sakuragi' : 'unga']]); g.tick(1000); g.pick('a', 'stay'); st = g.pick('b', 'stay'); }
+  assert.equal(st.phase, 'open'); assert.equal(st.deadline, st.start + Y.CONFIG.limit.open);
+  // ふつうの meta は今までどおり
+  assert.equal(game().R().deadline, T0 + L.start);
+  assert.ok(E.replay(metaOf({ untimed: 'yes' }), {}, G).deadline === T0 + L.start, 'true 以外は時間制限あり');
+});

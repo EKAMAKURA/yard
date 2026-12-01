@@ -409,7 +409,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   const Y = isNode ? require('./rules.js') : root.YYR;
   const C = Y.CONFIG;
 
-  const ENGINE_VER = 2; // 2: 考える時間を各10秒のばした（2026-12-01）
+  const ENGINE_VER = 3; // 2: 考える時間を各10秒のばした / 3: 時間制限なし（meta.untimed）（2026-12-01）
   const KINDS = ['start', 'move', 'caught', 'stuck', 'end', 'to', 'lost'];
   const SECRET_KINDS = ['caught', 'stuck', 'end'];
 
@@ -447,7 +447,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     rec = rec || {};
     const log = rec.log || [], pickRec = rec.picks || {};
     const st = {
-      phase: 'start', t: 0, start: meta && meta.createdAt, limit: C.limit.start, stopped: null,
+      phase: 'start', t: 0, start: meta && meta.createdAt, limit: meta && meta.untimed === true ? Infinity : C.limit.start, stopped: null, untimed: !!(meta && meta.untimed === true),
       players: [], thief: null, dets: [], names: Object.assign({}, (meta && meta.names) || {}),
       cfg: null, pos: {}, poss: [], trail: [], doublesLeft: 0, picks: {}, result: null, seals: [], hist: [],
     };
@@ -461,6 +461,8 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     const detSpots = () => st.dets.map((p) => st.pos[p]);
     st.poss = G.ids.filter((i) => !detSpots().includes(i));
 
+    // 時間制限なし（U7）: 人が考える場面は締め切りなし（Infinity）。to・lost は書かれても効かない
+    const lim = (k) => (st.untimed && (k === 'start' || k === 'thief' || k === 'det') ? Infinity : C.limit[k]);
     const begin = (phase, t, limit) => { st.phase = phase; st.start = t; st.limit = limit; st.picks = {}; };
     const end = (result, t) => { st.result = result; st.phase = 'final'; st.start = t; st.limit = null; };
     const isReveal = (t) => st.cfg.reveals.includes(t);
@@ -500,8 +502,8 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
       st.hist[st.t] = Object.assign({}, st.pos);
       st.poss = st.poss.filter((i) => !detSpots().includes(i));
       if (!st.poss.length) { end({ winner: 'det', why: 'noneLeft', t: st.t, verified: false }, t); return; }
-      if (st.t >= st.cfg.turns) begin('open', t, C.limit.open);
-      else { st.t += 1; begin('thief', t, C.limit.thief); }
+      if (st.t >= st.cfg.turns) begin('open', t, lim('open'));
+      else { st.t += 1; begin('thief', t, lim('thief')); }
     };
 
     // ---- 怪盗の記録 ----
@@ -527,7 +529,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
       if (m.tk.length === 2) st.doublesLeft -= 1;
       st.poss = m.poss;
       if (!st.poss.length) { end({ winner: 'det', why: 'noneLeft', t: st.t, verified: false }, t); return; }
-      begin('det', t, C.limit.det + (isReveal(st.t) ? C.limit.revealShow : 0));
+      begin('det', t, lim('det') + (isReveal(st.t) ? C.limit.revealShow : 0));
     };
     /** 秘密で全部の封を開けて検算する（§9.1）。kind: 'caught'|'stuck'|'end' */
     const verify = (secret, kind) => {
@@ -606,7 +608,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
       if (st.phase === 'start' && a.k === 'start') {
         if (!Y.isHex(a.seal, 64)) continue;
         st.seals.push({ t: 0, n: 0, seal: a.seal });
-        st.t = 1; begin('thief', a.t, C.limit.thief);
+        st.t = 1; begin('thief', a.t, lim('thief'));
       } else if (st.phase === 'thief' && a.k === 'move') {
         const mv = validMove(a);
         if (mv) applyMove(mv, a.t);
@@ -626,7 +628,8 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   }
   function finish(st) {
     st.mark = markOf(st);
-    st.deadline = !st.stopped && st.limit != null ? st.start + st.limit : null;
+    st.deadline = !st.stopped && st.limit != null && Number.isFinite(st.limit) ? st.start + st.limit : null;
+    if (st.limit === Infinity) st.limit = null;
     return st;
   }
 
@@ -733,7 +736,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     const pCount = "newData.child('players/2').exists() && !newData.child('players/" + C.maxPlayers + "').exists()";
     return {
       presence: { $pid: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) }, only(['name', 'lastSeen', 'icon'])) },
-      settings: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['hints'])" }, only([], { hints: { '.validate': 'newData.isBoolean()' } })),
+      settings: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['hints'])" }, only([], { hints: { '.validate': 'newData.isBoolean()' }, untimed: { '.validate': 'newData.isBoolean()' } })),
       current: {
         '.write': '!data.exists() || !newData.exists()',
         '.validate': "newData.isString() && root.child('" + base + "/tables/' + newData.val() + '/meta').exists()",
@@ -744,7 +747,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
           meta: Object.assign({
             '.write': '!data.exists()',
             '.validate': "newData.hasChildren(['players','names','host','thief','dstart','hints','ver','createdAt']) && " + pCount + " && newData.child('host').isString() && newData.child('thief').isString() && newData.child('hints').isBoolean() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
-          }, only(['players', 'names', 'icons', 'host', 'thief', 'hints', 'ver', 'createdAt'], { dstart: { $pid: nodeId } })),
+          }, only(['players', 'names', 'icons', 'host', 'thief', 'hints', 'ver', 'createdAt'], { dstart: { $pid: nodeId }, untimed: { '.validate': 'newData.isBoolean()' } })),
           log: {
             $i: Object.assign({
               '.write': once("$i.matches(/^a[0-9]+$/) && $i.length <= 6"),
@@ -778,6 +781,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     if (!raw || !raw.meta) return null;
     const m = raw.meta;
     const meta = { players: arr(m.players), names: m.names || {}, icons: m.icons || {}, host: m.host, thief: m.thief, dstart: m.dstart || {}, hints: m.hints, ver: m.ver, createdAt: m.createdAt };
+    if (m.untimed === true) meta.untimed = true;
     const log = F.seq(raw.log, 'a').map((a) => (a && (a.tk || a.seals) ? Object.assign({}, a, { tk: arr(a.tk), seals: arr(a.seals) }) : a));
     const picks = {};
     if (raw.picks && typeof raw.picks === 'object') for (const k of Object.keys(raw.picks)) if (/^[1-9][0-9]?$/.test(k) && raw.picks[k]) picks[Number(k)] = raw.picks[k];
@@ -792,6 +796,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     return { table, st: E.replay(table.meta, table, G), verMismatch: false };
   }
   const hintsOn = (settings) => !(settings && settings.hints === false);
+  const untimedOn = (settings) => !!(settings && settings.untimed === true);
 
   // ---- 書く（拒否＝他の人が先に書いた → false） ----
   const tryPut = async (db, path, v) => { try { await db.put(path, v); return true; } catch (e) { return F.ignoreDenied(e); } };
@@ -801,7 +806,8 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
       if (icon) v.icon = String(icon).slice(0, 20);
       return db.put('presence/' + pid, v);
     },
-    setHints: (db, on) => db.put('settings', { hints: !!on }),
+    setHints: (db, on, settings) => db.put('settings', Object.assign({ hints: !!on }, untimedOn(settings) ? { untimed: true } : {})),
+    setUntimed: (db, on, settings) => db.put('settings', Object.assign({ hints: hintsOn(settings) }, on ? { untimed: true } : {})),
     /**
      * カードをくばる（はじめる）。online: 参加者 [{pid,name,icon}]。押した人が席の先頭。怪盗と探偵のはじめの場所はくじ（rnd）
      * 戻り値: tid（自分が始めた）/ false（先に始められた）
@@ -824,6 +830,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
       const dstart = {};
       for (const p of players) if (p !== thief) { const i = Math.floor(rnd() * pool.length); dstart[p] = pool[i]; pool.splice(i, 1); }
       const meta = { players, names, icons, host: pid, thief, dstart, hints: hintsOn(tree && tree.settings), ver: E.ENGINE_VER, createdAt: F.SERVER_TIME };
+      if (untimedOn(tree && tree.settings)) meta.untimed = true;
       const tid = F.newId();
       await db.put('tables/' + tid + '/meta', meta);
       let ok = false;
@@ -887,7 +894,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
    *  start: 締め切りで自動のはじめの場所 / thief: つかまっていれば caught、動けなければ stuck、締め切りで自動の move / open: end
    */
   function thiefDuty(G, st, secret, now, rnd) {
-    if (st.phase === 'start') return now >= st.deadline ? E.makeStart(secret, E.farthest(G, st, rnd)) : null;
+    if (st.phase === 'start') return st.deadline != null && now >= st.deadline ? E.makeStart(secret, E.farthest(G, st, rnd)) : null;
     if (st.phase === 'open') return { k: 'end', secret };
     // 候補が空で終わったとき（秘密なしで探偵の勝ち）: 秘密を出して、だれが・どこで・逃げ道を補う（§9.1）
     if (st.phase === 'final' && st.result && st.result.winner === 'det' && !st.result.verified && st.result.why === 'noneLeft') return { k: 'caught', secret };
@@ -897,13 +904,13 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     if (st.dets.some((p) => st.pos[p] === cur)) return { k: 'caught', secret };
     const mv = Y.thiefMoves(G, cur, st.dets.map((p) => st.pos[p]));
     if (!mv.length) return { k: 'stuck', secret };
-    if (now < st.deadline) return null;
+    if (st.deadline == null || now < st.deadline) return null; // 時間制限なしなら自動で動かない
     return E.makeMove(st, secret, [mv[Math.floor(rnd() * mv.length)]]); // 時間切れの自動の移動（札は使わない）
   }
   /** 秘密（16進32字）を作る */
   function newSecret(rnd) { let s = ''; for (let i = 0; i < 32; i++) s += Math.floor(rnd() * 16).toString(16); return s; }
 
-  const api = { ID, TO_GRACE, AFTER_STALL, rules, parseTable, derive, hintsOn, Actions, myVersionCount, duty, thiefDuty, newSecret };
+  const api = { ID, TO_GRACE, AFTER_STALL, rules, parseTable, derive, hintsOn, untimedOn, Actions, myVersionCount, duty, thiefDuty, newSecret };
   if (isNode) module.exports = api;
   else root.GAME = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -913,7 +920,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
   'use strict';
   // ======== 設定 ========
   const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const VERSION = 'v1.1.0';
+  const VERSION = 'v1.2.0';
   // =====================
   const F = window.FAMNET, G2 = window.GAME, E = window.YYE, Y = window.YYR, CPU = window.YYC;
   const MAP = window.YY_MAP, MAPSVG = window.YY_MAPSVG || '';
@@ -1351,7 +1358,8 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
     show('lobby', (root) => {
       const pieces = h('div', { class: 'pieces' });
       const rc = h('div', { class: 'rulecard' });
-      const hintBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setHints(S.db, !G2.hintsOn(S.tree && S.tree.settings)), 'set') });
+      const hintBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setHints(S.db, !G2.hintsOn(S.tree && S.tree.settings), S.tree && S.tree.settings), 'set') });
+      const timeBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setUntimed(S.db, !G2.untimedOn(S.tree && S.tree.settings), S.tree && S.tree.settings), 'set') });
       const startBtn = h('button', { onclick: () => act(async () => {
         const on = online();
         if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
@@ -1371,7 +1379,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
         h('div', { class: 'row' }, h('div', { class: 'hd', style: 'font-size:22px', text: '待合室' }), h('div', { class: 'row' }, shareBtn, h('button', { class: 'sub', style: 'min-height:44px', 'aria-label': 'プロフィール', onclick: () => { S.editing = true; S.screenKey = ''; render(); } }, iconEl(S.icon, 22)))),
         h('div', { class: 'table' }, h('div', { class: 'mat' }, count, pieces, rc,
           h('div', { class: 'center' }, h('div', { class: 'rolecard' }, '？', h('small', { text: '役カード' })), h('div', { style: 'font-size:13px;margin-top:6px', text: 'くばると、怪盗がくじで1人決まります。' })))),
-        hintBtn, startBtn,
+        hintBtn, timeBtn, startBtn,
         h('div', { class: 'note center', text: '待合室のだれでも「カードをくばる」を押せます。' }),
         h('div', { class: 'row' }, h('button', { class: 'sub', style: 'flex:1', onclick: () => goPage('practice') }, '練習モード'), h('button', { class: 'sub', style: 'flex:1', onclick: () => goPage('rules') }, 'あそびかた')),
         conn);
@@ -1388,6 +1396,7 @@ window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000
           h('div', { class: 'r' }, h('span', { text: '居場所が出る' }), h('b', { text: cfg.reveals.join('・') + 'ターン目' })),
           h('div', { class: 'r' }, h('span', { text: '2回動ける札' }), h('b', { text: cfg.doubles + '枚' })));
         hintBtn.textContent = 'ヒント（怪盗がいるかもしれない場所）: ' + (G2.hintsOn(S.tree && S.tree.settings) ? '出す' : '出さない');
+        timeBtn.textContent = '時間制限: ' + (G2.untimedOn(S.tree && S.tree.settings) ? 'なし（ゆっくり）' : 'あり');
         startBtn.textContent = n > Y.CONFIG.maxPlayers ? '6人までです（いま' + n + '人）' : n < Y.CONFIG.minPlayers ? 'あと' + (Y.CONFIG.minPlayers - n) + '人を待っています' : 'カードをくばる（' + n + '人）';
         startBtn.disabled = n < Y.CONFIG.minPlayers || n > Y.CONFIG.maxPlayers;
         conn.textContent = connText();

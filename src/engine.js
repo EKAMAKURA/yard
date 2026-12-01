@@ -8,7 +8,7 @@
   const Y = isNode ? require('./rules.js') : root.YYR;
   const C = Y.CONFIG;
 
-  const ENGINE_VER = 2; // 2: 考える時間を各10秒のばした（2026-12-01）
+  const ENGINE_VER = 3; // 2: 考える時間を各10秒のばした / 3: 時間制限なし（meta.untimed）（2026-12-01）
   const KINDS = ['start', 'move', 'caught', 'stuck', 'end', 'to', 'lost'];
   const SECRET_KINDS = ['caught', 'stuck', 'end'];
 
@@ -46,7 +46,7 @@
     rec = rec || {};
     const log = rec.log || [], pickRec = rec.picks || {};
     const st = {
-      phase: 'start', t: 0, start: meta && meta.createdAt, limit: C.limit.start, stopped: null,
+      phase: 'start', t: 0, start: meta && meta.createdAt, limit: meta && meta.untimed === true ? Infinity : C.limit.start, stopped: null, untimed: !!(meta && meta.untimed === true),
       players: [], thief: null, dets: [], names: Object.assign({}, (meta && meta.names) || {}),
       cfg: null, pos: {}, poss: [], trail: [], doublesLeft: 0, picks: {}, result: null, seals: [], hist: [],
     };
@@ -60,6 +60,8 @@
     const detSpots = () => st.dets.map((p) => st.pos[p]);
     st.poss = G.ids.filter((i) => !detSpots().includes(i));
 
+    // 時間制限なし（U7）: 人が考える場面は締め切りなし（Infinity）。to・lost は書かれても効かない
+    const lim = (k) => (st.untimed && (k === 'start' || k === 'thief' || k === 'det') ? Infinity : C.limit[k]);
     const begin = (phase, t, limit) => { st.phase = phase; st.start = t; st.limit = limit; st.picks = {}; };
     const end = (result, t) => { st.result = result; st.phase = 'final'; st.start = t; st.limit = null; };
     const isReveal = (t) => st.cfg.reveals.includes(t);
@@ -99,8 +101,8 @@
       st.hist[st.t] = Object.assign({}, st.pos);
       st.poss = st.poss.filter((i) => !detSpots().includes(i));
       if (!st.poss.length) { end({ winner: 'det', why: 'noneLeft', t: st.t, verified: false }, t); return; }
-      if (st.t >= st.cfg.turns) begin('open', t, C.limit.open);
-      else { st.t += 1; begin('thief', t, C.limit.thief); }
+      if (st.t >= st.cfg.turns) begin('open', t, lim('open'));
+      else { st.t += 1; begin('thief', t, lim('thief')); }
     };
 
     // ---- 怪盗の記録 ----
@@ -126,7 +128,7 @@
       if (m.tk.length === 2) st.doublesLeft -= 1;
       st.poss = m.poss;
       if (!st.poss.length) { end({ winner: 'det', why: 'noneLeft', t: st.t, verified: false }, t); return; }
-      begin('det', t, C.limit.det + (isReveal(st.t) ? C.limit.revealShow : 0));
+      begin('det', t, lim('det') + (isReveal(st.t) ? C.limit.revealShow : 0));
     };
     /** 秘密で全部の封を開けて検算する（§9.1）。kind: 'caught'|'stuck'|'end' */
     const verify = (secret, kind) => {
@@ -205,7 +207,7 @@
       if (st.phase === 'start' && a.k === 'start') {
         if (!Y.isHex(a.seal, 64)) continue;
         st.seals.push({ t: 0, n: 0, seal: a.seal });
-        st.t = 1; begin('thief', a.t, C.limit.thief);
+        st.t = 1; begin('thief', a.t, lim('thief'));
       } else if (st.phase === 'thief' && a.k === 'move') {
         const mv = validMove(a);
         if (mv) applyMove(mv, a.t);
@@ -225,7 +227,8 @@
   }
   function finish(st) {
     st.mark = markOf(st);
-    st.deadline = !st.stopped && st.limit != null ? st.start + st.limit : null;
+    st.deadline = !st.stopped && st.limit != null && Number.isFinite(st.limit) ? st.start + st.limit : null;
+    if (st.limit === Infinity) st.limit = null;
     return st;
   }
 

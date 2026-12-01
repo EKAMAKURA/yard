@@ -106,7 +106,7 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
   'use strict';
   // ======== 設定 ========
   const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const VERSION = 'v1.1.0';
+  const VERSION = 'v1.2.0';
   // =====================
   const F = window.FAMNET, G2 = window.GAME, E = window.YYE, Y = window.YYR, CPU = window.YYC;
   const MAP = window.YY_MAP, MAPSVG = window.YY_MAPSVG || '';
@@ -544,7 +544,8 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
     show('lobby', (root) => {
       const pieces = h('div', { class: 'pieces' });
       const rc = h('div', { class: 'rulecard' });
-      const hintBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setHints(S.db, !G2.hintsOn(S.tree && S.tree.settings)), 'set') });
+      const hintBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setHints(S.db, !G2.hintsOn(S.tree && S.tree.settings), S.tree && S.tree.settings), 'set') });
+      const timeBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setUntimed(S.db, !G2.untimedOn(S.tree && S.tree.settings), S.tree && S.tree.settings), 'set') });
       const startBtn = h('button', { onclick: () => act(async () => {
         const on = online();
         if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
@@ -564,7 +565,7 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
         h('div', { class: 'row' }, h('div', { class: 'hd', style: 'font-size:22px', text: '待合室' }), h('div', { class: 'row' }, shareBtn, h('button', { class: 'sub', style: 'min-height:44px', 'aria-label': 'プロフィール', onclick: () => { S.editing = true; S.screenKey = ''; render(); } }, iconEl(S.icon, 22)))),
         h('div', { class: 'table' }, h('div', { class: 'mat' }, count, pieces, rc,
           h('div', { class: 'center' }, h('div', { class: 'rolecard' }, '？', h('small', { text: '役カード' })), h('div', { style: 'font-size:13px;margin-top:6px', text: 'くばると、怪盗がくじで1人決まります。' })))),
-        hintBtn, startBtn,
+        hintBtn, timeBtn, startBtn,
         h('div', { class: 'note center', text: '待合室のだれでも「カードをくばる」を押せます。' }),
         h('div', { class: 'row' }, h('button', { class: 'sub', style: 'flex:1', onclick: () => goPage('practice') }, '練習モード'), h('button', { class: 'sub', style: 'flex:1', onclick: () => goPage('rules') }, 'あそびかた')),
         conn);
@@ -581,6 +582,7 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
           h('div', { class: 'r' }, h('span', { text: '居場所が出る' }), h('b', { text: cfg.reveals.join('・') + 'ターン目' })),
           h('div', { class: 'r' }, h('span', { text: '2回動ける札' }), h('b', { text: cfg.doubles + '枚' })));
         hintBtn.textContent = 'ヒント（怪盗がいるかもしれない場所）: ' + (G2.hintsOn(S.tree && S.tree.settings) ? '出す' : '出さない');
+        timeBtn.textContent = '時間制限: ' + (G2.untimedOn(S.tree && S.tree.settings) ? 'なし（ゆっくり）' : 'あり');
         startBtn.textContent = n > Y.CONFIG.maxPlayers ? '6人までです（いま' + n + '人）' : n < Y.CONFIG.minPlayers ? 'あと' + (Y.CONFIG.minPlayers - n) + '人を待っています' : 'カードをくばる（' + n + '人）';
         startBtn.disabled = n < Y.CONFIG.minPlayers || n > Y.CONFIG.maxPlayers;
         conn.textContent = connText();

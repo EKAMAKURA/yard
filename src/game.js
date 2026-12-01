@@ -27,7 +27,7 @@
     const pCount = "newData.child('players/2').exists() && !newData.child('players/" + C.maxPlayers + "').exists()";
     return {
       presence: { $pid: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) }, only(['name', 'lastSeen', 'icon'])) },
-      settings: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['hints'])" }, only([], { hints: { '.validate': 'newData.isBoolean()' } })),
+      settings: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['hints'])" }, only([], { hints: { '.validate': 'newData.isBoolean()' }, untimed: { '.validate': 'newData.isBoolean()' } })),
       current: {
         '.write': '!data.exists() || !newData.exists()',
         '.validate': "newData.isString() && root.child('" + base + "/tables/' + newData.val() + '/meta').exists()",
@@ -38,7 +38,7 @@
           meta: Object.assign({
             '.write': '!data.exists()',
             '.validate': "newData.hasChildren(['players','names','host','thief','dstart','hints','ver','createdAt']) && " + pCount + " && newData.child('host').isString() && newData.child('thief').isString() && newData.child('hints').isBoolean() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
-          }, only(['players', 'names', 'icons', 'host', 'thief', 'hints', 'ver', 'createdAt'], { dstart: { $pid: nodeId } })),
+          }, only(['players', 'names', 'icons', 'host', 'thief', 'hints', 'ver', 'createdAt'], { dstart: { $pid: nodeId }, untimed: { '.validate': 'newData.isBoolean()' } })),
           log: {
             $i: Object.assign({
               '.write': once("$i.matches(/^a[0-9]+$/) && $i.length <= 6"),
@@ -72,6 +72,7 @@
     if (!raw || !raw.meta) return null;
     const m = raw.meta;
     const meta = { players: arr(m.players), names: m.names || {}, icons: m.icons || {}, host: m.host, thief: m.thief, dstart: m.dstart || {}, hints: m.hints, ver: m.ver, createdAt: m.createdAt };
+    if (m.untimed === true) meta.untimed = true;
     const log = F.seq(raw.log, 'a').map((a) => (a && (a.tk || a.seals) ? Object.assign({}, a, { tk: arr(a.tk), seals: arr(a.seals) }) : a));
     const picks = {};
     if (raw.picks && typeof raw.picks === 'object') for (const k of Object.keys(raw.picks)) if (/^[1-9][0-9]?$/.test(k) && raw.picks[k]) picks[Number(k)] = raw.picks[k];
@@ -86,6 +87,7 @@
     return { table, st: E.replay(table.meta, table, G), verMismatch: false };
   }
   const hintsOn = (settings) => !(settings && settings.hints === false);
+  const untimedOn = (settings) => !!(settings && settings.untimed === true);
 
   // ---- 書く（拒否＝他の人が先に書いた → false） ----
   const tryPut = async (db, path, v) => { try { await db.put(path, v); return true; } catch (e) { return F.ignoreDenied(e); } };
@@ -95,7 +97,8 @@
       if (icon) v.icon = String(icon).slice(0, 20);
       return db.put('presence/' + pid, v);
     },
-    setHints: (db, on) => db.put('settings', { hints: !!on }),
+    setHints: (db, on, settings) => db.put('settings', Object.assign({ hints: !!on }, untimedOn(settings) ? { untimed: true } : {})),
+    setUntimed: (db, on, settings) => db.put('settings', Object.assign({ hints: hintsOn(settings) }, on ? { untimed: true } : {})),
     /**
      * カードをくばる（はじめる）。online: 参加者 [{pid,name,icon}]。押した人が席の先頭。怪盗と探偵のはじめの場所はくじ（rnd）
      * 戻り値: tid（自分が始めた）/ false（先に始められた）
@@ -118,6 +121,7 @@
       const dstart = {};
       for (const p of players) if (p !== thief) { const i = Math.floor(rnd() * pool.length); dstart[p] = pool[i]; pool.splice(i, 1); }
       const meta = { players, names, icons, host: pid, thief, dstart, hints: hintsOn(tree && tree.settings), ver: E.ENGINE_VER, createdAt: F.SERVER_TIME };
+      if (untimedOn(tree && tree.settings)) meta.untimed = true;
       const tid = F.newId();
       await db.put('tables/' + tid + '/meta', meta);
       let ok = false;
@@ -181,7 +185,7 @@
    *  start: 締め切りで自動のはじめの場所 / thief: つかまっていれば caught、動けなければ stuck、締め切りで自動の move / open: end
    */
   function thiefDuty(G, st, secret, now, rnd) {
-    if (st.phase === 'start') return now >= st.deadline ? E.makeStart(secret, E.farthest(G, st, rnd)) : null;
+    if (st.phase === 'start') return st.deadline != null && now >= st.deadline ? E.makeStart(secret, E.farthest(G, st, rnd)) : null;
     if (st.phase === 'open') return { k: 'end', secret };
     // 候補が空で終わったとき（秘密なしで探偵の勝ち）: 秘密を出して、だれが・どこで・逃げ道を補う（§9.1）
     if (st.phase === 'final' && st.result && st.result.winner === 'det' && !st.result.verified && st.result.why === 'noneLeft') return { k: 'caught', secret };
@@ -191,13 +195,13 @@
     if (st.dets.some((p) => st.pos[p] === cur)) return { k: 'caught', secret };
     const mv = Y.thiefMoves(G, cur, st.dets.map((p) => st.pos[p]));
     if (!mv.length) return { k: 'stuck', secret };
-    if (now < st.deadline) return null;
+    if (st.deadline == null || now < st.deadline) return null; // 時間制限なしなら自動で動かない
     return E.makeMove(st, secret, [mv[Math.floor(rnd() * mv.length)]]); // 時間切れの自動の移動（札は使わない）
   }
   /** 秘密（16進32字）を作る */
   function newSecret(rnd) { let s = ''; for (let i = 0; i < 32; i++) s += Math.floor(rnd() * 16).toString(16); return s; }
 
-  const api = { ID, TO_GRACE, AFTER_STALL, rules, parseTable, derive, hintsOn, Actions, myVersionCount, duty, thiefDuty, newSecret };
+  const api = { ID, TO_GRACE, AFTER_STALL, rules, parseTable, derive, hintsOn, untimedOn, Actions, myVersionCount, duty, thiefDuty, newSecret };
   if (isNode) module.exports = api;
   else root.GAME = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

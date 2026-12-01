@@ -99,13 +99,16 @@ for (const n of [3, 6]) {
   test(n + '人で1ゲーム通し（全員同じ状態・検算つきの結果・反則なし）', async () => {
     const cs = Array.from({ length: n }, (_, i) => client('p' + i, 'ひと' + i));
     const online = await join(cs);
-    await G2.Actions.setHints(cs[0].db, false);
-    await waitFor(() => cs.every((c) => c.db.tree && c.db.tree.settings), 'settings');
+    await G2.Actions.setUntimed(cs[0].db, n === 6, null); // 6人は時間制限なし（U7）
+    await G2.Actions.setHints(cs[0].db, false, { untimed: n === 6 });
+    await waitFor(() => cs.every((c) => c.db.tree && c.db.tree.settings && c.db.tree.settings.hints === false), 'settings');
+    assert.equal(G2.untimedOn(cs[0].db.tree.settings), n === 6, 'ヒントを切り替えても時間制限の設定は残る');
     const tid = await G2.Actions.start(cs[1].db, cs[1].db.tree, online, 'p1', G, seeded(n), NOW);
     assert.ok(tid);
     await synced(cs);
     const v = view(cs[0]);
     assert.equal(v.table.meta.players[0], 'p1'); assert.equal(v.table.meta.hints, false);
+    assert.equal(v.table.meta.untimed === true, n === 6, 'meta に時間制限なしが入る'); assert.equal(v.st.deadline == null, n === 6);
     assert.equal(Object.keys(v.table.meta.dstart).length, n - 1);
     const { st } = await playThrough(cs, seeded(n * 7));
     assert.ok(['det', 'thief'].includes(st.result.winner), JSON.stringify(st.result));
@@ -148,6 +151,8 @@ test('決まっていない場所・形の違う記録は拒否。中止後は�
   await assert.rejects(db.put(T + '/picks/1/a/v100', { to: 'stay', t: now }), Dn, '版は v0〜v99');
   await assert.rejects(db.put(T + '/picks/1/a/v0', { to: 'stay', t: now, junk: 1 }), Dn);
   await assert.rejects(db.put('settings', { hints: 'yes' }), Dn);
+  await assert.rejects(db.put('settings', { hints: true, untimed: 'yes' }), Dn, '時間制限なしは true/false');
+  await assert.rejects(db.put('tables/zzz/meta', { players: ['a', 'b', 'c'], names: {}, host: 'a', thief: 'a', dstart: {}, hints: true, untimed: 1, ver: 1, createdAt: now }), Dn, 'meta の untimed は true/false');
   await assert.rejects(db.put('tables/zzz/meta', { players: ['a', 'b'], names: {}, host: 'a', thief: 'a', dstart: {}, hints: true, ver: 1, createdAt: now }), Dn, '3人から');
   assert.equal(await G2.Actions.act(db, tid, 0, { p: 'a', k: 'move', f: 'thief:1', tk: ['walk', 'air'], seals: [h64, h64], at: 'sakuragi', salt: h64 }), true, '正しい形は通る');
   assert.equal(await G2.Actions.pick(db, tid, 1, 'a', 0, 'stay'), true);

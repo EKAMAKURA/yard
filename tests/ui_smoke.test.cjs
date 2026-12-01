@@ -139,6 +139,11 @@ test('画面: 3人で 入口→待合室（ヒント）→くばる→はじめ�
     await until(() => users.every((u) => has(u, /: 出さない/)), 'ヒントの切り替えの共有');
     btn(users[1], /ヒント/).fire('click');
     await until(() => users.every((u) => has(u, /: 出す/)), 'ヒントを出す');
+    btn(users[0], /^時間制限: あり$/).fire('click');
+    await until(() => users.every((u) => has(u, /時間制限: なし（ゆっくり）/)), '時間制限なしの共有');
+    assert.ok(users.every((u) => has(u, /: 出す/)), '時間制限を切り替えてもヒントはそのまま');
+    btn(users[0], /^時間制限: なし/).fire('click');
+    await until(() => users.every((u) => has(u, /時間制限: あり/)), '時間制限ありに戻す');
     btn(users[2], /カードをくばる（3人）/).fire('click');
     const t1 = await until(() => view().table, '開始');
     assert.equal(t1.meta.players[0], pidOf(users[2])); assert.equal(t1.meta.hints, true);
