@@ -8,7 +8,7 @@
   const Y = isNode ? require('./rules.js') : root.YYR;
   const C = Y.CONFIG;
 
-  const ENGINE_VER = 1;
+  const ENGINE_VER = 2; // 2: 考える時間を各10秒のばした（2026-12-01）
   const KINDS = ['start', 'move', 'caught', 'stuck', 'end', 'to', 'lost'];
   const SECRET_KINDS = ['caught', 'stuck', 'end'];
 

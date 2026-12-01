@@ -7,6 +7,7 @@ const Y = require('../src/rules.js');
 const E = require('../src/engine.js');
 const G = Y.buildMap(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'map.json'), 'utf8')));
 const T0 = 1000000;
+const L = Y.CONFIG.limit; // 制限時間は設定から（数字を変えても試験はそのまま）
 const SECRET = '0123456789abcdef0123456789abcdef';
 
 const metaOf = (extra) => Object.assign({ players: ['x', 'a', 'b'], names: {}, thief: 'x', dstart: { a: 'shinyoko', b: 'nissan' }, hints: true, ver: 1, createdAt: T0 }, extra || {});
@@ -43,10 +44,10 @@ test('不正な meta は止める（§9.5）', () => {
 test('逃げ切り: 16ターン（探偵2人）・公開は4・8・12・16・最後に封を開けて怪盗の勝ち・逃げ道', () => {
   const g = game();
   let st = g.R();
-  assert.equal(st.phase, 'start'); assert.equal(st.deadline, T0 + 30000);
+  assert.equal(st.phase, 'start'); assert.equal(st.deadline, T0 + L.start);
   assert.deepEqual(st.cfg, { turns: 16, doubles: 0, reveals: [4, 8, 12, 16] });
   g.tick(1000); st = g.start('unga');
-  assert.equal(st.phase, 'thief'); assert.equal(st.t, 1); assert.equal(st.deadline, g.R().start + 15000);
+  assert.equal(st.phase, 'thief'); assert.equal(st.t, 1); assert.equal(st.deadline, g.R().start + L.thief);
   assert.equal(st.poss.length, 43, '探偵の場所以外の全部');
   let cur = 'unga';
   for (let t = 1; t <= 16; t++) {
@@ -55,7 +56,7 @@ test('逃げ切り: 16ターン（探偵2人）・公開は4・8・12・16・最
     st = g.move([['air', nx]]);
     cur = nx;
     assert.equal(st.phase, 'det', 't' + t);
-    if ([4, 8, 12, 16].includes(t)) { assert.deepEqual(st.poss, [cur], '公開'); assert.equal(st.trail[t - 1].at, cur); assert.equal(st.deadline, st.start + 33000, '公開ターンは33秒'); }
+    if ([4, 8, 12, 16].includes(t)) { assert.deepEqual(st.poss, [cur], '公開'); assert.equal(st.trail[t - 1].at, cur); assert.equal(st.deadline, st.start + L.det + L.revealShow, '公開ターンは演出の分だけ長い'); }
     else assert.ok(!st.trail[t - 1].at, '公開しない');
     st = g.timeout();
   }
@@ -120,7 +121,7 @@ test('探偵の選び: 先に決定した人が優先・同じ時刻は pid の�
   g.at(S + 3500); st = g.pick('a', 'sakuragi', 1);
   assert.equal(st.picks.a.status, 'ok', 'b が選び直したので空いた'); assert.equal(st.phase, 'det');
   // 同じ時刻なら pid の順（c が来る前に締まらないよう c はまだ）
-  g.at(S + 30000); st = g.pick('c', 'stay');
+  g.at(S + L.det); st = g.pick('c', 'stay');
   assert.equal(st.phase, 'det', '締め切りちょうどの選びは無効');
   st = g.add({ p: 'zz', k: 'to' });
   assert.equal(st.phase, 'thief', 'to は締め切りちょうどで有効（観戦者でもよい）');
@@ -197,17 +198,17 @@ test('時間切れ: 怪盗の記録は締め切り＋20秒まで・lost は star
   let st = g.R();
   g.at(T0 + 49999); st = g.add({ p: 'a', k: 'lost' });
   assert.equal(st.phase, 'start', '早すぎる lost');
-  g.at(T0 + 50000);
+  g.at(T0 + L.start + L.lostGrace);
   st = g.start('unga');
   assert.equal(st.phase, 'start', '締め切り＋20秒ちょうどの start は無効');
   st = g.add({ p: 'a', k: 'lost' });
   assert.equal(st.result.winner, null); assert.equal(st.result.why, 'aborted');
   const h = game();
   h.tick(1000); st = h.start('unga');
-  h.at(st.start + 15000 + 19999); st = h.move([['air', 'sakuragi']]);
+  h.at(st.start + L.thief + L.lostGrace - 1); st = h.move([['air', 'sakuragi']]);
   assert.equal(st.phase, 'det', '締め切り＋20秒より前なら有効');
   st = h.timeout();
-  h.at(st.start + 35000); st = h.add({ p: 'b', k: 'lost' });
+  h.at(st.start + L.thief + L.lostGrace); st = h.add({ p: 'b', k: 'lost' });
   assert.equal(st.result.winner, 'det'); assert.equal(st.result.why, 'lost');
 });
 
@@ -274,9 +275,9 @@ test('実装レビューの追加: 開けられない秘密は無視・探偵の
   g = game(); g.tick(1000); st = g.start('unga');
   for (let t = 1; t <= 16; t++) { g.tick(1000); st = g.move([['air', t % 2 ? 'sakuragi' : 'unga']]); st = g.timeout(); }
   assert.equal(st.phase, 'open');
-  g.at(st.start + 15000 + 19999); st = g.add({ p: 'a', k: 'lost' });
+  g.at(st.start + L.open + L.lostGrace - 1); st = g.add({ p: 'a', k: 'lost' });
   assert.equal(st.phase, 'open', '＋20000 より前の lost は無効');
-  g.at(st.start + 15000 + 20000); st = g.add({ p: 'x', k: 'end', secret: SECRET });
+  g.at(st.start + L.open + L.lostGrace); st = g.add({ p: 'x', k: 'end', secret: SECRET });
   assert.equal(st.phase, 'open', '＋20000 ちょうどの怪盗の記録は無効');
   st = g.add({ p: 'a', k: 'lost' });
   assert.equal(st.result.winner, 'det'); assert.equal(st.result.why, 'lost');

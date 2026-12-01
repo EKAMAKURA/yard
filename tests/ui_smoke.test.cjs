@@ -49,6 +49,14 @@ function makeEnv(origin, errors, label) {
   const timers = [];
   const u = new URL(origin);
   const loc = { hash: u.hash, search: u.search, pathname: u.pathname, origin: u.origin, hostname: u.hostname, href: u.href, reload() {} };
+  // 受信（SSE）を止められる代役。frozen にすると、その接続の知らせを捨てる（受信が止まった端末のまね）
+  const ess = [];
+  class FreezableES extends LocalOnlyEventSource {
+    constructor(a, b) { super(a, b); this.frozen = false; ess.push(this); }
+    addEventListener(t, f) { super.addEventListener(t, (ev) => { if (!this.frozen) f(ev); }); }
+  }
+  const winL = {};
+  const hist = { state: null, pushed: 0, replaceState: () => { loc.hash = ''; }, pushState: (st) => { hist.state = st; hist.pushed++; } };
   const ctx = {
     console: { log() {}, warn() {}, error: (...a) => errors.push(label + ': ' + a.map((x) => (x && x.stack) || x).join(' ')) },
     document: {
@@ -58,17 +66,17 @@ function makeEnv(origin, errors, label) {
     },
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     location: loc,
-    history: { replaceState: () => { loc.hash = ''; } },
+    history: hist,
     navigator: {},
     confirm: () => true, prompt: () => {},
     setTimeout, clearTimeout,
     setInterval: (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; },
-    URL, URLSearchParams, TextEncoder, TextDecoder, crypto: globalThis.crypto, atob, btoa, fetch: localOnlyFetch, EventSource: LocalOnlyEventSource,
-    addEventListener() {},
+    URL, URLSearchParams, TextEncoder, TextDecoder, crypto: globalThis.crypto, atob, btoa, fetch: localOnlyFetch, EventSource: FreezableES,
+    addEventListener: (t, f) => { (winL[t] = winL[t] || []).push(f); },
   };
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
-  return { ctx, appEl, toastEl, store, stop: () => timers.forEach(clearInterval) };
+  return { ctx, appEl, toastEl, store, ess, hist, winL, stop: () => timers.forEach(clearInterval) };
 }
 
 const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
@@ -155,6 +163,39 @@ test('画面: 3人で 入口→待合室（ヒント）→くばる→はじめ�
     await until(() => dets.every((u) => has(u, /の探偵（あなた）の番/)), '探偵の画面');
     assert.ok(has(dets[0], /1 (徒歩|電車|船|空|バス)/), '足あと');
     noJunk(users, '探偵の番');
+    // 地図のタップ: 丸から少し外れた所を押し、指が8px ぶれても（行って戻って合計16px）タップになる。近くの行き先に吸い寄せる
+    {
+      const u = dets[0], me = pidOf(u), s0 = view().st;
+      const box = u.appEl.all().find((e) => e.className === 'mapbox');
+      const inner = box.children.find((e) => e.className === 'mapinner');
+      box.getBoundingClientRect = () => ({ left: 0, top: 0 });
+      const cam = () => { const m = /translate\(([-\d.e]+)px,([-\d.e]+)px\) scale\(([-\d.e]+)\)/.exec(inner.style.transform); return { x: +m[1], y: +m[2], s: +m[3] }; };
+      const c0 = cam();
+      const v = GM.det[s0.pos[me]].filter((x) => !s0.dets.some((q) => q !== me && s0.pos[q] === x))[0];
+      const n = GM.byId[v];
+      const sx = c0.x + (n.x + 26) * c0.s, sy = c0.y + (n.y + 10) * c0.s; // 丸（半径18）の外側
+      box.fire('pointerdown', { pointerId: 1, clientX: sx, clientY: sy });
+      box.fire('pointermove', { pointerId: 1, clientX: sx + 8, clientY: sy });
+      box.fire('pointermove', { pointerId: 1, clientX: sx, clientY: sy });
+      box.fire('pointerup', { pointerId: 1, clientX: sx, clientY: sy });
+      assert.equal(inner.style.transform, 'translate(' + c0.x + 'px,' + c0.y + 'px) scale(' + c0.s + ')', 'ぶれでは地図が動かない');
+      box.fire('click', { clientX: sx, clientY: sy });
+      await until(() => btn(u, new RegExp('^決定（' + n.name + '）')), '地図のタップで行き先');
+      // 地図を動かした指は、タップにならない（選んだ行き先はそのまま）
+      box.fire('pointerdown', { pointerId: 2, clientX: 100, clientY: 100 });
+      box.fire('pointermove', { pointerId: 2, clientX: 130, clientY: 110 });
+      box.fire('pointerup', { pointerId: 2, clientX: 130, clientY: 110 });
+      box.fire('click', { clientX: 130, clientY: 110 });
+      assert.notEqual(inner.style.transform, 'translate(' + c0.x + 'px,' + c0.y + 'px) scale(' + c0.s + ')', '動かすと地図が動く');
+      assert.ok(btn(u, new RegExp('^決定（' + n.name + '）')), '動かしたあとも行き先はそのまま');
+      // 戻る（左端スワイプ）: ゲーム中はページから出ない
+      assert.ok(u.hist.pushed >= 1 && u.hist.state && u.hist.state.yyGuard, 'ゲーム中は履歴を1つ足してある');
+      const before = u.hist.pushed;
+      u.hist.state = null;
+      (u.winL.popstate || []).forEach((f) => f({}));
+      assert.equal(u.hist.pushed, before + 1, '戻ると履歴を足し直す');
+      assert.match(u.toastEl.textContent, /ゲーム中は戻れません/);
+    }
     // 探偵: 1人は行き先、1人はとどまる → 決定 → 全員そろって次へ
     destBtns(dets[0])[0].fire('click');
     await until(() => btn(dets[0], /^決定（/), '決定ボタン');
@@ -167,6 +208,17 @@ test('画面: 3人で 入口→待合室（ヒント）→くばる→はじめ�
     // 早送り: 怪盗の秘密（怪盗の端末の localStorage）で記録を書く
     const tid = view().table.id;
     const secret = thiefU.store.get('yy.secret.' + tid);
+    {
+      const lag = dets[0], nES = lag.ess.length;
+      const s1 = view().st;
+      assert.equal(s1.phase, 'thief', '（試験の前提）2ターン目の怪盗の番');
+      lag.ess[lag.ess.length - 1].frozen = true; // この端末だけ受信が止まる
+      const mv = Y.thiefMoves(GM, E.thiefPos(GM, s1, secret), s1.dets.map((p) => s1.pos[p]));
+      await write(Object.assign({ p: s1.thief }, E.makeMove(s1, secret, [mv[0]])));
+      await until(() => dets[1].appEl.textContent.includes('ターン ' + s1.t + ' /') && view().st.phase === 'det', 'ほかの端末には届く');
+      await until(() => lag.ess.length > nES, '見張りがつなぎ直す', 15000);
+      await until(() => view().st.phase === 'det' && has(lag, /の探偵（あなた）の番/) && destBtns(lag).length > 0, '止まっていた端末に届く', 8000);
+    }
     assert.ok(Y.isHex(secret, 32), '秘密は怪盗の端末だけにある');
     assert.ok(dets.every((u) => !u.store.get('yy.secret.' + tid)), '探偵の端末に秘密は無い');
     let sawReveal = false;

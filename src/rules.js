@@ -12,7 +12,8 @@
     doubles: (d) => Math.min(2, Math.max(0, d - 2)), // 2回動ける札
     revealEvery: 4,                                  // 公開は4の倍数のターン
     trainThief: 2, trainDet: 1,                      // 電車で動ける駅の数
-    limit: { start: 30000, thief: 15000, det: 30000, revealShow: 3000, open: 15000, lostGrace: 20000 },
+    limit: { start: 40000, thief: 25000, det: 40000, // 考える時間（遊んだ感想で各10秒のばした、2026-12-01）
+             revealShow: 3000, open: 15000, lostGrace: 20000 },
   };
   /** 探偵 d 人の設定 {turns, doubles, reveals[]} */
   function settingsFor(d) {
