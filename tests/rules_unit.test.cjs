@@ -64,3 +64,12 @@ test('ヒントの候補: 乗り物で行ける場所に置きかえ、探偵の
   const w = Y.stepPoss(G, ['yokohama'], 'walk', []);
   assert.deepEqual(new Set(w), new Set(G.thief.yokohama.walk));
 });
+
+test('移動の期待値（手で確かめた例。仕様 §9.7）', () => {
+  assert.deepEqual(new Set(G.thief.yokohama.train), new Set(['higashihakuraku', 'tammachi', 'shintaka', 'mmst', 'oguchi', 'higashikanagawa', 'sakuragi', 'kannai', 'mitsukami', 'mitsushimo', 'takashima']));
+  // 探偵は電車でとなりの駅だけ（東横: tammachi・shintaka、JR: higashikanagawa・sakuragi? → 並びのとなり、ブルー: mitsushimo・takashima）
+  const L = M.lines, nb = new Set();
+  for (const k of ['toyoko', 'jr', 'blue']) { const i = L[k].indexOf('yokohama'); if (i >= 0) { if (i > 0) nb.add(L[k][i - 1]); if (i < L[k].length - 1) nb.add(L[k][i + 1]); } }
+  assert.deepEqual(new Set(G.detByTicket.yokohama.train), nb);
+  assert.equal(nb.size < G.thief.yokohama.train.length, true);
+});

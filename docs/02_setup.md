@@ -1,4 +1,4 @@
-# YOKOHAMA YARD 公開と設定
+# 横浜ベイの逃走者 公開と設定
 
 ## A. GitHub に置く（初回だけ）
 1. ★ GitHub で新しいリポジトリ **`yard`**（Public、README なし）を作る。

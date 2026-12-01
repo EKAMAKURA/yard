@@ -1,4 +1,4 @@
-# YOKOHAMA YARD
+# 横浜ベイの逃走者（ランナー）
 
 家族ゲームの1つ（https://ekamakura.github.io/yard/ ）。ホーム: https://ekamakura.github.io/
 
