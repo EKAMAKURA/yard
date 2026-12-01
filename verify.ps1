@@ -15,6 +15,7 @@ Invoke-Step '地図・移動・設定・封（単体）' { node --test tests/rul
 Invoke-Step '再生（封の検算・公開・ヒント・探偵の選び・札・結果）' { node --test tests/engine.test.cjs }
 Invoke-Step '練習モード（コンピューターの探偵で通し）' { node --test tests/cpu.test.cjs }
 Invoke-Step '結合（模擬RTDB・3人と6人の通し・取り合い・拒否・当番・片付け）' { node --experimental-eventsource --test tests/integration.test.cjs }
+Invoke-Step '画面の通し（DOM 代役・3人・練習モード）' { node --experimental-eventsource --test tests/ui_smoke.test.cjs }
 $results | Format-Table -AutoSize
 if ($results.判定 -contains 'FAIL') { Write-Host 'verify: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'verify: PASS' -ForegroundColor Green
