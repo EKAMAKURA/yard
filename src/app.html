@@ -412,9 +412,10 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
       const { table, st } = S.view;
       if (!table || !st || st.mark !== mark) return false;
       if (await G2.Actions.act(S.db, table.id, table.log.length, Object.assign({ p: S.me, f: mark }, a))) return true;
-      await new Promise((r) => setTimeout(r, 150));
+      // 断られた: 先に書かれた記録が届くのを待つ（場面が変われば、それで済んだ）
+      for (let w = 0; w < 6 && S.view.st && S.view.st.mark === mark && S.view.table.log.length === table.log.length; w++) await new Promise((r) => setTimeout(r, 150));
     }
-    toast('書き込みが混み合っています。もう一度押してください', true);
+    if (S.view.st && S.view.st.mark === mark) toast('書き込みが混み合っています。もう一度押してください', true);
     return false;
   }
   async function writePick(to) {
@@ -422,10 +423,14 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
     if (S.practice) { const P = S.practice; const n = G2.myVersionCount(table, st.t, S.me); ((P.rec.picks[st.t] = P.rec.picks[st.t] || {})[S.me] = P.rec.picks[st.t][S.me] || {})['v' + n] = { to, t: st.start + 50 + n }; afterPracticeWrite(); return true; }
     return G2.Actions.pick(S.db, table.id, st.t, S.me, G2.myVersionCount(table, st.t, S.me), to);
   }
-  function secretFor(tid) {
+  /** 怪盗の秘密。作るのは start の場面で封がまだ無いときだけ（start を書く前に保存。§9.6）。ほかの場面で無ければ null（この端末では続けられない） */
+  function secretFor(tid, st) {
+    if (S.practice) return S.practice.secret;
     const k = 'yy.secret.' + tid;
     let s = localStorage.getItem(k);
-    if (!s || !Y.isHex(s, 32)) { s = G2.newSecret(rnd); localStorage.setItem(k, s); } // start を書く前に保存（§9.6）
+    if (s && Y.isHex(s, 32)) return s;
+    if (!st || st.phase !== 'start' || st.seals.length) return null;
+    s = G2.newSecret(rnd); localStorage.setItem(k, s);
     return s;
   }
 
@@ -438,7 +443,8 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
     dutyBusy = true;
     try {
       if (st.thief === S.me && !table.after) {
-        const a = G2.thiefDuty(GM, st, secretFor(table.id), serverNow(), rnd);
+        const sec = secretFor(table.id, st);
+        const a = sec ? G2.thiefDuty(GM, st, sec, serverNow(), rnd) : null;
         const key = table.id + ':' + st.mark + ':' + (a && a.k);
         if (a && !S.thiefWrote[key]) { S.thiefWrote[key] = true; if (!(await writeAct(a, st.mark))) S.thiefWrote[key] = false; return; }
       }
@@ -608,11 +614,12 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
     // 指で拡大・移動（1本指で移動、2本指で拡大）。PC はホイールで拡大
     const pts = new Map();
     let moved = 0, last = null;
-    box.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; last = null; try { if (box.setPointerCapture) box.setPointerCapture(e.pointerId); } catch (x) { console.warn(x); } });
+    const capture = (id) => { try { if (box.setPointerCapture && !(box.hasPointerCapture && box.hasPointerCapture(id))) box.setPointerCapture(id); } catch (x) { console.warn(x); } };
+    box.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; last = null; if (pts.size >= 2) for (const id of pts.keys()) capture(id); });
     box.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return;
       const prev = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 1) { cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y); }
+      if (pts.size === 1) { cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y); if (moved > 10) capture(e.pointerId); }
       else if (pts.size === 2) {
         const [a, b] = Array.from(pts.values());
         const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -634,7 +641,7 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
       const t = e.target && e.target.closest ? e.target.closest('[data-node]') : null;
       if (t) onTap(t.getAttribute('data-node'));
     });
-    const tools = h('div', { class: 'maptools' }, h('button', { class: 'sub', onclick: (e) => { e.stopPropagation && e.stopPropagation(); fit(); } }, '全体図を見る'));
+    const tools = h('div', { class: 'maptools', onpointerdown: (e) => { if (e.stopPropagation) e.stopPropagation(); } }, h('button', { class: 'sub', onclick: (e) => { if (e.stopPropagation) e.stopPropagation(); fit(); } }, '全体図を見る'));
     box.append(tools);
     apply();
     const update = (o) => {
@@ -705,13 +712,13 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
       const body = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
       const foot = h('div', { class: 'center' });
       put(root, head, tbar.el, map.el, body, foot);
-      let lastMark = null, lastSig = '';
+      let lastMark = null, lastSig = '', lastBody = '', lastPast = false;
       setTimeout(() => { const { st } = cur(); if (st) map.focus(focusIds(st)); }, 0);
       return () => {
         const { table, st } = cur();
         if (!table || !st) return;
         const meThief = st.thief === S.me, meDet = st.dets.includes(S.me);
-        const secret = meThief ? (S.practice ? S.practice.secret : secretFor(table.id)) : null;
+        const secret = meThief ? secretFor(table.id, st) : null;
         const thiefAt = meThief && st.seals.length ? E.thiefPos(GM, st, secret) : null;
         if (st.mark !== lastMark) { onNewMark(table, st, lastMark, thiefAt); lastMark = st.mark; map.focus(focusIds(st, thiefAt)); }
         // 見出し
@@ -725,7 +732,7 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
         const o = { pieces: piecesOf(st, st.phase === 'final' && st.result && st.result.route ? st.result.route[st.result.route.length - 1].at : thiefAt), poss: showHints ? st.poss : [] };
         if (st.phase === 'start' && meThief) o.reach = GM.ids.filter((i) => !st.dets.map((p) => st.pos[p]).includes(i));
         if (st.phase === 'thief' && meThief && thiefAt) o.reach = reachThief(st, S.useDouble && S.sel.length === 1 ? S.sel[0][1] : thiefAt).map((m) => m[1]);
-        if (st.phase === 'det' && meDet && !(st.picks[S.me] && st.picks[S.me].to)) o.reach = GM.det[st.pos[S.me]].filter((v) => !st.dets.filter((q) => q !== S.me).map((q) => st.pos[q]).includes(v));
+        if (st.phase === 'det' && meDet && !(st.picks[S.me] && st.picks[S.me].to != null)) o.reach = GM.det[st.pos[S.me]].filter((v) => !st.dets.filter((q) => q !== S.me).map((q) => st.pos[q]).includes(v));
         o.selected = S.sel.map((x) => x[1]).concat(S.tentative ? [S.tentative] : []);
         const lr = lastReveal(st);
         if (lr && lr.t === st.t && st.phase === 'det') o.ring = lr.at;
@@ -733,9 +740,17 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
         const sig = JSON.stringify(o);
         if (sig !== lastSig) { lastSig = sig; map.update(o); }
         // 本文
-        body.replaceChildren(...phaseBody(table, st, meThief, meDet, thiefAt));
+        const past = !S.practice && st.deadline != null && now() >= st.deadline;
+        const bsig = JSON.stringify([st.mark, st.picks, st.pos, st.trail.length, st.doublesLeft, st.result, S.sel, S.tentative, S.useDouble, thiefAt, past]);
+        if (bsig !== lastBody) { lastBody = bsig; body.replaceChildren(...phaseBody(table, st, meThief, meDet, thiefAt)); }
+        lastPast = past;
         foot.replaceChildren(abortButton(table, st), S.practice ? null : h('div', { class: 'note', text: connText() }));
-        S.tick = () => { const c = cur(); if (c.st) tbar.upd(c.st, (c.st.phase === 'thief' && meThief) || (c.st.phase === 'det' && meDet)); };
+        S.tick = () => {
+          const c = cur(); if (!c.st) return;
+          tbar.upd(c.st, (c.st.phase === 'thief' && meThief) || (c.st.phase === 'det' && meDet));
+          const p2 = !S.practice && c.st.deadline != null && now() >= c.st.deadline;
+          if (p2 !== lastPast && S.update) S.update(); // 締め切りを過ぎたら「決定」を押せなくする
+        };
         S.tick();
       };
     });
@@ -765,14 +780,15 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
   function tapNode(id) {
     const { table, st } = cur();
     if (!st) return;
-    if (st.phase === 'start' && st.thief === S.me) { S.tentative = id; render(); return; }
+    if (st.phase === 'start' && st.thief === S.me) { if (!st.dets.some((p) => st.pos[p] === id)) { S.tentative = id; render(); } return; }
     if (st.phase === 'thief' && st.thief === S.me) {
-      const secret = S.practice ? S.practice.secret : secretFor(table.id);
+      const secret = secretFor(table.id, st);
+      if (!secret) return;
       const at = S.useDouble && S.sel.length === 1 ? S.sel[0][1] : E.thiefPos(GM, st, secret);
       const opts = reachThief(st, at).filter((m) => m[1] === id);
       if (opts.length) { chooseThief(opts[0]); return; }
     }
-    if (st.phase === 'det' && st.dets.includes(S.me)) { if (GM.det[st.pos[S.me]].includes(id)) { S.tentative = id; render(); } }
+    if (st.phase === 'det' && st.dets.includes(S.me)) { if (GM.det[st.pos[S.me]].includes(id) && !st.dets.some((q) => q !== S.me && st.pos[q] === id)) { S.tentative = id; render(); } }
   }
   /** 怪盗の行き先をえらぶ。札を使うときは1回目→2回目の順（2回目まで選んだら、次のタップは1回目から選び直し） */
   function chooseThief(m) {
@@ -789,7 +805,7 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
         const sel = h('select', { class: 'in', onchange: () => { S.tentative = sel.value || null; render(); } }, h('option', { value: '', text: '場所をえらぶ' }), ...spots.map((i) => h('option', { value: i, text: nodeLabel(i) })));
         sel.value = S.tentative || '';
         out.push(h('div', { class: 'card' }, h('div', { class: 'hd', text: 'はじめの場所をえらんでください' }), h('div', { class: 'note', text: '探偵のコマを見て、遠くを選ぶのがコツ。地図をタップしても選べます。' }), sel,
-          h('button', { disabled: !S.tentative, onclick: () => act(() => writeAct(E.makeStart(S.practice ? S.practice.secret : secretFor(table.id), S.tentative), st.mark), 'w') }, S.tentative ? nodeName(S.tentative) + 'からはじめる' : 'はじめの場所をえらぶ')));
+          h('button', { disabled: !S.tentative, onclick: () => act(() => writeAct(E.makeStart(secretFor(table.id, st), S.tentative), st.mark), 'w') }, S.tentative ? nodeName(S.tentative) + 'からはじめる' : 'はじめの場所をえらぶ')));
       } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: who + 'がはじめの場所を選んでいます' }), h('div', { class: 'note', text: '探偵のはじめの場所はくじで決まりました。' })));
     } else if (st.phase === 'thief') {
       if (meThief && thiefAt) {
@@ -802,24 +818,26 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; 
           h('div', { class: 'note', text: S.useDouble ? (S.sel.length ? '2回目の行き先をえらぶ（' + nodeName(S.sel[0][1]) + 'から）' : '1回目の行き先をえらぶ') : '行き先をえらんで「ここへ動く」。乗り物だけがみんなに見えます。' }),
           destBtns,
           canDouble ? h('button', { class: S.useDouble ? 'on' : 'sub', onclick: () => { S.useDouble = !S.useDouble; S.sel = []; SFX.card(); render(); } }, '2回動ける札（のこり' + st.doublesLeft + '枚）' + (S.useDouble ? ' 使う' : '')) : null,
-          h('button', { class: 'shu', disabled: !(S.sel.length === (S.useDouble ? 2 : 1)), onclick: () => act(() => writeAct(E.makeMove(st, S.practice ? S.practice.secret : secretFor(table.id), S.sel), st.mark), 'w') }, S.sel.length ? S.sel.map((m) => nodeName(m[1])).join(' → ') + ' へ動く' : 'ここへ動く'),
+          h('button', { class: 'shu', disabled: !(S.sel.length === (S.useDouble ? 2 : 1)), onclick: () => act(() => writeAct(E.makeMove(st, secretFor(table.id, st), S.sel), st.mark), 'w') }, S.sel.length ? S.sel.map((m) => nodeName(m[1])).join(' → ') + ' へ動く' : 'ここへ動く'),
           st.cfg.reveals.includes(st.t) ? h('div', { class: 'err', text: 'このターンは動いたあとの居場所がみんなに出ます' }) : null));
-      } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: who + 'が動いています…' }), meDet ? h('div', { class: 'note', text: '探偵どうしで相談しておこう。' }) : null));
+      } else if (meThief) out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: 'この端末には怪盗の秘密がありません' }), h('div', { class: 'note', text: 'はじめに使った端末・ブラウザで開き直してください。開き直せないと、時間切れで探偵の勝ちになります。' })));
+      else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: who + 'が動いています…' }), meDet ? h('div', { class: 'note', text: '探偵どうしで相談しておこう。' }) : null));
     } else if (st.phase === 'det') {
       if (meDet) {
         const pk = st.picks[S.me] || {};
-        const decided = pk.status === 'ok' && pk.to;
+        const decided = pk.to != null;
+        const past = !S.practice && st.deadline != null && now() >= st.deadline;
         const others = st.dets.filter((q) => q !== S.me).map((q) => st.pos[q]);
         const dests = GM.det[st.pos[S.me]].filter((v) => !others.includes(v));
         out.push(h('div', { class: 'card' },
           h('div', { class: 'hd', text: detColor(st, S.me)[1] + 'の探偵（あなた）の番　いまは ' + nodeName(st.pos[S.me]) }),
           decided ? h('div', { style: 'font-weight:800', text: '決定: ' + (pk.to === st.pos[S.me] ? 'ここにとどまる' : nodeName(pk.to)) + '（全員がそろうまで選び直せます）' }) : h('div', { class: 'note', text: '黄色い輪の場所へ動けます。えらんで「決定」。うすい黄色の名札は怪盗がいるかもしれない場所。' }),
-          pk.status === 'taken' && !decided ? h('div', { class: 'err', text: '先に選ばれた場所です。ほかを選んでください' }) : null,
+          pk.status === 'taken' ? h('div', { class: 'err', text: decided ? '今回の選び直しは入れませんでした（先に選ばれた場所）。前の決定が有効です' : '先に選ばれた場所です。ほかを選んでください' }) : null,
           h('div', { class: 'dests' }, ...dests.map((v) => h('button', { class: S.tentative === v ? 'sel' : 'sub', onclick: () => { S.tentative = v; render(); } }, GM.byId[v].no + ' ' + nodeName(v))),
             h('button', { class: S.tentative === 'stay' ? 'sel' : 'sub', onclick: () => { S.tentative = 'stay'; render(); } }, 'ここにとどまる')),
-          h('button', { disabled: !S.tentative, onclick: () => act(async () => { const ok = await writePick(S.tentative); if (ok) { SFX.put(); S.tentative = null; } }, 'pick') }, S.tentative ? '決定（' + (S.tentative === 'stay' ? 'とどまる' : nodeName(S.tentative)) + '）' : '決定')));
+          h('button', { disabled: !S.tentative || past, onclick: () => act(async () => { const ok = await writePick(S.tentative); if (ok) { SFX.put(); S.tentative = null; } }, 'pick') }, S.tentative ? '決定（' + (S.tentative === 'stay' ? 'とどまる' : nodeName(S.tentative)) + '）' : '決定')));
       } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: '探偵が相談しています…' })));
-      out.push(h('div', { class: 'note center', text: '決定: ' + st.dets.map((q) => detColor(st, q)[1] + (st.picks[q] && st.picks[q].status === 'ok' ? '✓' : '…')).join('　') }));
+      out.push(h('div', { class: 'note center', text: '決定: ' + st.dets.map((q) => detColor(st, q)[1] + (st.picks[q] && st.picks[q].to != null ? '✓' : '…')).join('　') }));
     } else if (st.phase === 'open') {
       out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: '最後のターンが終わりました' }), h('div', { class: 'note', text: '怪盗の封を開けて、逃げ道を確かめています…' })));
     } else if (st.phase === 'final') out.push(...resultBody(table, st));

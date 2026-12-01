@@ -62,7 +62,7 @@
 presence/{pid}                  {name, icon?, lastSeen}
 settings                        {hints: bool}
 current                         tid
-tables/{tid}/meta               {players[pid], names, icons, thief: pid, dstart{pid: 場所id}, hints, ver, createdAt}
+tables/{tid}/meta               {players[pid], names, icons, host, thief: pid, dstart{pid: 場所id}, hints, ver, createdAt}   （host＝くばった人）
 tables/{tid}/log/a{i}           {p, k: 'start'|'move'|'caught'|'stuck'|'end'|'to'|'lost', f, t, seal?, tk?[], seals?[], at?, salt?, secret?}
 tables/{tid}/picks/{t}/{pid}/v{n}  {to, t}
 tables/{tid}/after              {k, by, t}
@@ -143,3 +143,14 @@ tables/{tid}/after              {k, by, t}
 
 ### 9.8 やらないこと（追加）
 - 怪盗をコンピューターにする練習（探偵側の練習）。対局中に役を明かさない設定（D5）。
+
+### 9.9 実装レビューの反映（2026-12-01、判定 REVISE）
+- **開けられない秘密は無視**（9.1 ① を変更）: `caught`・`stuck`・`end` の secret が、はじめの封（seals[0]）を開けられなければ、その記録は形の誤りとして無視する。正しい秘密は怪盗の端末しか知らないので、なりすまし1行でゲームを終わらせることはできない。秘密を失った怪盗の端末は、怪盗の番の締め切り＋20秒で `lost` → 探偵の勝ち（U5。結果は変わらない）。
+- 秘密を新しく作るのは start の場面で封がまだ無いときだけ。それ以外でこの端末に秘密が無ければ、画面に「この端末には怪盗の秘密がありません」と出し、自動の記録を書かない。
+- はじめの場所・探偵の行き先は、地図のタップでも選べない場所（探偵の場所、他の探偵の動く前の場所）を弾く。
+- 探偵の「決定済み」は受理された行き先があるかで判定する（選び直しが断られても前の決定が有効。画面にそう出す）。締め切りを過ぎたら「決定」を押せない。
+- 地図の指の捕捉は2本指か10px以上動いたときだけ（タップと「全体図を見る」の click を奪わない）〔実機で要確認〕。
+- 本文は中身（印・選び・位置・足あと・自分の選択・締め切り）が変わったときだけ作り直す（presence の更新で select やボタンを作り直さない）。
+- 怪盗の番の「画面の外にある行き先の案内」は、行き先の一覧ボタン（番号・名前・乗り物）で代える。
+- やらないこと（§8 に追加）: 役カードがめくれる演出（帯の表示で代える）、2回動ける札が横切る演出、探偵のコマがすべる動き、逃げ切りでコマが飛び去る動き。
+- ルールの thief は文字列かどうかだけを見る（players の1人かは再生が見て止める）。
