@@ -166,6 +166,8 @@
       return foul(st.t, '終わる前に開けた');
     };
 
+    /** 秘密がはじめの封を開けられるか（開けられない秘密の記録は形の誤りとして無視。なりすまし・秘密を失った端末の対策。§9.1） */
+    const secretOk = (secret) => Y.isHex(secret, 32) && st.seals.length > 0 && Y.openSeal(G, Y.saltOf(secret, 0, 0), st.seals[0].seal) != null;
     /** 時刻 t までに、記録（選び）だけで締まる場面を進める */
     const settle = (t) => {
       for (let g = 0; g < 3 && st.phase === 'det'; g++) {
@@ -181,7 +183,7 @@
       const m = markOf(st);
       if (st.phase === 'final') {
         // 候補が空で終わったあと、または U5 のあと: 怪盗の秘密が届けば検算で中身（だれが・どこで・逃げ道）を補う
-        if (SECRET_KINDS.includes(a.k) && a.p === st.thief && st.result && st.result.winner === 'det' && !st.result.verified && Y.isHex(a.secret, 32)) {
+        if (SECRET_KINDS.includes(a.k) && a.p === st.thief && st.result && st.result.winner === 'det' && !st.result.verified && secretOk(a.secret)) {
           const v = verify(a.secret, a.k === 'end' ? 'caught' : a.k);
           if (v.winner === 'det') st.result = Object.assign(v, { why: v.why === 'foul' && st.result.why === 'noneLeft' ? 'foul' : v.why });
         }
@@ -208,7 +210,7 @@
         const mv = validMove(a);
         if (mv) applyMove(mv, a.t);
       } else if ((st.phase === 'thief' && (a.k === 'caught' || a.k === 'stuck')) || (st.phase === 'open' && (a.k === 'end' || a.k === 'caught'))) {
-        if (!Y.isHex(a.secret, 32)) continue;
+        if (!secretOk(a.secret)) continue;
         end(verify(a.secret, a.k), a.t);
       }
     }

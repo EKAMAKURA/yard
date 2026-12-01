@@ -242,3 +242,42 @@ test('動けない: 本当なら探偵の勝ち', () => {
   st = h.add({ p: 'x', k: 'stuck', secret: SECRET });
   assert.equal(st.result.why, 'foul'); assert.match(st.result.foul, /動ける/);
 });
+
+test('実装レビューの追加: 開けられない秘密は無視・探偵の場所に入った反則・札の1歩目が探偵の場所・違反の優先・open の lost・＋20000 ちょうど', () => {
+  // 開けられない秘密（なりすまし）は無視
+  let g = game(); g.tick(1000); let st = g.start('unga');
+  st = g.add({ p: 'x', k: 'stuck', secret: 'f'.repeat(32) });
+  assert.equal(st.phase, 'thief', '開けられない秘密は無視');
+  // 探偵のいる場所に入った反則（公開の候補は通る形で）
+  g = game(metaOf({ dstart: { a: 'sakuragi', b: 'nissan' } })); g.tick(1000); st = g.start('unga');
+  g.tick(1000); st = g.add({ p: 'x', k: 'move', tk: ['walk'], seals: [Y.sealOf(Y.saltOf(SECRET, 1, 0), 'kanransha')] });
+  st = g.timeout();
+  // ターン2: 嘘の air で sakuragi（探偵 a のいる場所）に封
+  g.tick(1000); st = g.add({ p: 'x', k: 'move', tk: ['walk'], seals: [Y.sealOf(Y.saltOf(SECRET, 2, 0), 'sakuragi')] });
+  st = g.timeout();
+  g.tick(500); st = g.add({ p: 'x', k: 'stuck', secret: SECRET });
+  assert.equal(st.result.why, 'foul'); assert.match(st.result.foul, /行けない|探偵のいる場所/, '最初の出来事（ターン2）');
+  // 違反の優先: ターン1の行けない移動（②）が、ターン2のつかまえた（④）より先
+  g = game(metaOf({ dstart: { a: 'bashamichi', b: 'nissan' } })); g.tick(1000); st = g.start('unga');
+  g.tick(1000); st = g.add({ p: 'x', k: 'move', tk: ['walk'], seals: [Y.sealOf(Y.saltOf(SECRET, 1, 0), 'yamashita')] });
+  g.tick(100); g.pick('a', 'unga'); st = g.pick('b', 'stay');
+  g.tick(500); st = g.add({ p: 'x', k: 'caught', secret: SECRET });
+  assert.equal(st.result.why, 'foul'); assert.equal(st.result.t, 1);
+  // 札の1歩目が探偵の場所: 記録の形は通るが、検算で反則
+  g = game(metaOf({ players: ['x', 'a', 'b', 'c'], dstart: { a: 'bashamichi', b: 'nissan', c: 'kikuna' } })); g.tick(1000); st = g.start('unga');
+  g.tick(1000); st = g.add({ p: 'x', k: 'move', tk: ['walk', 'walk'], seals: [Y.sealOf(Y.saltOf(SECRET, 1, 0), 'bashamichi'), Y.sealOf(Y.saltOf(SECRET, 1, 1), 'kannai')] });
+  assert.equal(st.phase, 'det');
+  st = g.timeout();
+  g.tick(500); st = g.add({ p: 'x', k: 'stuck', secret: SECRET });
+  assert.equal(st.result.why, 'foul'); assert.match(st.result.foul, /探偵のいる場所/);
+  // open の lost は探偵の勝ち（U5）
+  g = game(); g.tick(1000); st = g.start('unga');
+  for (let t = 1; t <= 16; t++) { g.tick(1000); st = g.move([['air', t % 2 ? 'sakuragi' : 'unga']]); st = g.timeout(); }
+  assert.equal(st.phase, 'open');
+  g.at(st.start + 15000 + 19999); st = g.add({ p: 'a', k: 'lost' });
+  assert.equal(st.phase, 'open', '＋20000 より前の lost は無効');
+  g.at(st.start + 15000 + 20000); st = g.add({ p: 'x', k: 'end', secret: SECRET });
+  assert.equal(st.phase, 'open', '＋20000 ちょうどの怪盗の記録は無効');
+  st = g.add({ p: 'a', k: 'lost' });
+  assert.equal(st.result.winner, 'det'); assert.equal(st.result.why, 'lost');
+});
