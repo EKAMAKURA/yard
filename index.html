@@ -1,0 +1,1663 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14233a">
+<title>横浜ベイの逃走者</title>
+<style>
+:root { --navy: #14233a; --cream: #f3efe4; --ground: #efe6d0; --sea: #bcd9e6; --park: #cfe3b8; --shu: #c8402a; --yellow: #f2b632; --wood: #7a5533; --mat: #2f6b4a; --ink: #14233a; --sub: #5d6676; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif; }
+.hd { font-family: "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; font-weight: 900; letter-spacing: 1px; }
+header.top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--navy); color: var(--cream); }
+header.top a.home { text-decoration: none; font-size: 22px; }
+header.top b { font-size: 16px; flex: 1; }
+header.top button { min-height: 0; padding: 4px 8px; background: transparent; border: 0; font-size: 18px; box-shadow: none; }
+main { max-width: 520px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+button { font: inherit; font-size: 17px; font-weight: 800; min-height: 48px; padding: 10px 14px; border: 3px solid var(--navy); border-radius: 12px; background: var(--yellow); color: var(--navy); box-shadow: 3px 3px 0 var(--navy); cursor: pointer; }
+button:disabled { opacity: .45; }
+button.sub { background: #fffdf6; }
+button.shu { background: var(--shu); color: #fff; }
+button.link { background: transparent; border: 0; box-shadow: none; color: var(--sub); text-decoration: underline; font-weight: 500; font-size: 15px; min-height: 44px; }
+button.on { background: var(--navy); color: var(--cream); }
+.card { background: #fffdf6; border: 3px solid var(--navy); border-radius: 14px; box-shadow: 4px 4px 0 var(--navy); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cap { font-size: 13px; color: var(--sub); font-weight: 800; }
+.note { font-size: 14px; color: var(--sub); }
+.center { text-align: center; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.err { color: var(--shu); font-size: 15px; min-height: 1em; font-weight: 700; }
+input.in, select.in { width: 100%; font: inherit; font-size: 18px; padding: 10px; border: 3px solid var(--navy); border-radius: 10px; background: #fff; color: var(--ink); min-height: 48px; }
+.icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.icons button { background: #fff; font-size: 12px; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: none; border-width: 2px; }
+.icons button.on { background: var(--yellow); color: var(--navy); border-width: 3px; }
+.ic { display: inline-block; vertical-align: middle; }
+.ic svg { width: 100%; height: 100%; }
+/* 入口（箱のふた） */
+.lid { background: var(--navy); color: var(--cream); border-radius: 16px; padding: 22px 16px; text-align: center; box-shadow: 6px 6px 0 var(--wood); position: relative; overflow: hidden; }
+.lid .kicker { font-size: 13px; letter-spacing: 4px; color: var(--yellow); font-weight: 800; }
+.lid .title { font-size: 34px; line-height: 1.2; margin: 6px 0; }
+.lid .title ruby rt { font-size: 13px; color: var(--yellow); letter-spacing: 3px; }
+.lid .facts { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.lid .facts div { border: 2px solid var(--cream); border-radius: 10px; padding: 6px 8px; font-size: 12px; }
+.lid .facts b { display: block; font-size: 18px; color: var(--yellow); }
+.lid .wave { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: repeating-radial-gradient(circle at 10px -4px, transparent 0 10px, var(--sea) 10px 14px, transparent 14px 20px); opacity: .5; }
+/* 待合室（テーブル） */
+.table { background: var(--wood); border-radius: 18px; padding: 12px; box-shadow: inset 0 0 0 4px #5e3f24; }
+.mat { background: var(--mat); border-radius: 12px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 10px; }
+.pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.piece { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.piece .pc { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.rulecard { background: var(--cream); color: var(--navy); border-radius: 10px; padding: 10px; border: 3px solid var(--navy); }
+.rulecard .r { display: flex; justify-content: space-between; font-size: 15px; padding: 2px 0; border-bottom: 1px dashed #c9bfa8; }
+.rolecard { width: 96px; height: 132px; margin: 0 auto; border-radius: 10px; background: var(--navy); border: 3px solid var(--cream); color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; }
+.rolecard.thief { background: #111; }
+.rolecard.det { background: var(--cream); color: var(--navy); border-color: var(--navy); }
+.rolecard small { font-size: 13px; }
+/* 地図 */
+.mapbox { position: relative; height: 56vh; min-height: 300px; border: 3px solid var(--navy); border-radius: 14px; overflow: hidden; background: var(--sea); touch-action: none; }
+.mapinner { position: absolute; left: 0; top: 0; width: 1000px; height: 2200px; transform-origin: 0 0; }
+.mapinner > div { position: absolute; left: 0; top: 0; width: 1000px; height: 2200px; }
+.mapinner svg { display: block; }
+.maptools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+.maptools button { min-height: 44px; padding: 6px 10px; font-size: 14px; }
+/* 足あと */
+.trail { display: flex; flex-wrap: wrap; gap: 4px; }
+.tk { min-width: 44px; padding: 3px 6px; border-radius: 8px; border: 2px solid var(--navy); font-size: 12px; font-weight: 800; text-align: center; background: #fff; }
+.tk.walk { background: #fffdf6; } .tk.train { background: #dbe6f7; } .tk.ship { background: #f6d9d3; } .tk.air { background: #e7d8f0; } .tk.bus { background: #f4e5b8; }
+.tk.rev { box-shadow: 0 0 0 2px var(--shu); }
+.dests { display: flex; flex-wrap: wrap; gap: 6px; }
+.dests button { font-size: 15px; padding: 6px 10px; min-height: 44px; }
+.dests button.sel { background: var(--navy); color: var(--cream); }
+.timebar { flex: 1; height: 10px; border-radius: 5px; background: #ddd3bd; overflow: hidden; border: 2px solid var(--navy); }
+.timebar i { display: block; height: 100%; background: var(--yellow); width: 100%; }
+.timebar.hot i { background: var(--shu); }
+.banner { position: fixed; left: 0; right: 0; top: 36%; z-index: 50; background: var(--shu); color: #fff; text-align: center; padding: 14px 8px; font-size: 30px; font-weight: 900; pointer-events: none; animation: band 3s forwards; }
+.banner small { display: block; font-size: 15px; }
+@keyframes band { 0% { transform: translateX(-100%); } 12%,88% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+.route { display: flex; flex-direction: column; gap: 2px; }
+.route div { display: flex; gap: 8px; font-size: 14px; padding: 3px 4px; border-bottom: 1px dashed #c9bfa8; }
+.big { font-size: 30px; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60; max-width: 90%; }
+#toast.show { opacity: .95; }
+#toast.bad { background: var(--shu); }
+.rules h3 { margin: 4px 0; font-size: 18px; }
+.rules p { margin: 0; font-size: 15px; line-height: 1.6; }
+.rules table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.rules td, .rules th { border-bottom: 1px solid #c9bfa8; padding: 4px; text-align: left; }
+footer { text-align: center; font-size: 12px; color: var(--sub); padding: 16px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/" title="ホームへ">🏠</a><b class="hd">🕵️ 横浜ベイの逃走者</b><button id="snd" aria-label="音のオン・オフ">🔊</button></header>
+<main id="app"></main>
+<div id="toast"></div>
+<footer id="ver"></footer>
+<script>/* つなぎうた キャラアイコン（オリジナル描画） */
+(function (root) {
+  const ICONS = [
+    { id: 'elephant', name: '弱気な象', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e4edf6"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="70" rx="18" ry="15" fill="#b9bec8"/><ellipse cx="42" cy="84" rx="5" ry="3" fill="#b9bec8"/><ellipse cx="58" cy="84" rx="5" ry="3" fill="#b9bec8"/><ellipse cx="30" cy="50" rx="10" ry="17" fill="#b9bec8" transform="rotate(25 30 50)"/><ellipse cx="70" cy="50" rx="10" ry="17" fill="#b9bec8" transform="rotate(-25 70 50)"/><circle cx="50" cy="40" r="17" fill="#b9bec8"/><circle cx="43" cy="40" r="4.2" fill="#ffffff" stroke-width="2.2"/><circle cx="43" cy="40.8" r="2.3" fill="#3a2e26" stroke="none"/><circle cx="44" cy="39.6" r="0.9" fill="#ffffff" stroke="none"/><circle cx="57" cy="40" r="4.2" fill="#ffffff" stroke-width="2.2"/><circle cx="57" cy="40.8" r="2.3" fill="#3a2e26" stroke="none"/><circle cx="58" cy="39.6" r="0.9" fill="#ffffff" stroke="none"/><path d="M39 46q4 2 8 0M53 46q4 2 8 0" fill="none" stroke="#5aa9e6" stroke-width="2"/><path d="M37 33l6-4M63 33l-6-4" fill="none"/><path d="M50 47q1 12-7 12q-5-1-3-5" fill="none" stroke-width="9"/><path d="M50 47q1 12-7 12q-5-1-3-5" fill="none" stroke="#b9bec8" stroke-width="3.6"/><path d="M71 20q-4 6 0 8q4-2 0-8zM78 30q-3 4 0 6q3-2 0-6z" fill="#8ccbf0" stroke-width="1.8"/><path d="M17 66l-4-2M18 73h-5M83 66l4-2M82 73h5" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'giraffe', name: '首の短いキリン', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fdf1d6"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="77" rx="24" ry="14" fill="#f2c75c"/><circle cx="38" cy="76" r="3" fill="#c98a4b" stroke="none"/><circle cx="52" cy="82" r="3.5" fill="#c98a4b" stroke="none"/><circle cx="63" cy="73" r="3" fill="#c98a4b" stroke="none"/><path d="M42 30l-3-11M58 30l3-11" fill="none"/><circle cx="39" cy="18" r="3" fill="#c98a4b"/><circle cx="61" cy="18" r="3" fill="#c98a4b"/><ellipse cx="31" cy="36" rx="6" ry="3.5" fill="#f2c75c"/><ellipse cx="69" cy="36" rx="6" ry="3.5" fill="#f2c75c"/><ellipse cx="50" cy="44" rx="17" ry="17" fill="#f2c75c"/><circle cx="40" cy="37" r="2.5" fill="#c98a4b" stroke="none"/><circle cx="60" cy="35" r="2.2" fill="#c98a4b" stroke="none"/><ellipse cx="50" cy="53" rx="11" ry="7" fill="#f7e1a8"/><circle cx="43" cy="42" r="1.6" fill="#3a2e26"/><circle cx="57" cy="42" r="1.6" fill="#3a2e26"/><circle cx="46" cy="52" r="1" fill="#3a2e26"/><circle cx="54" cy="52" r="1" fill="#3a2e26"/><path d="M73 58q4 4 0 7" fill="none" stroke-width="2"/><path d="M77 55q5 7 0 13" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'lion', name: '全然怖くないライオン', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff0dc"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="73.0" cy="50.0" r="9" fill="#e8954a"/><circle cx="68.6" cy="63.5" r="9" fill="#e8954a"/><circle cx="57.1" cy="71.9" r="9" fill="#e8954a"/><circle cx="42.9" cy="71.9" r="9" fill="#e8954a"/><circle cx="31.4" cy="63.5" r="9" fill="#e8954a"/><circle cx="27.0" cy="50.0" r="9" fill="#e8954a"/><circle cx="31.4" cy="36.5" r="9" fill="#e8954a"/><circle cx="42.9" cy="28.1" r="9" fill="#e8954a"/><circle cx="57.1" cy="28.1" r="9" fill="#e8954a"/><circle cx="68.6" cy="36.5" r="9" fill="#e8954a"/><circle cx="50" cy="50" r="19" fill="#f6d184"/><circle cx="36" cy="34" r="4" fill="#f6d184"/><circle cx="64" cy="34" r="4" fill="#f6d184"/><circle cx="43" cy="47" r="1.6" fill="#3a2e26"/><circle cx="57" cy="47" r="1.6" fill="#3a2e26"/><path d="M39 41q4-2 7 1M61 41q-4-2-7 1" fill="none"/><path d="M47 53h6l-3 3z" fill="#e57d7d"/><path d="M44 59q3 3 6 0q3 3 6 0" fill="none"/><ellipse cx="38" cy="55" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><ellipse cx="62" cy="55" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><circle cx="73.0" cy="22.0" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="69.5" cy="26.8" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="64.0" cy="24.9" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="64.0" cy="19.1" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="69.5" cy="17.2" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="68" cy="22" r="2.4" fill="#ffd84a" stroke-width="2"/></g></svg>' },
+    { id: 'dog', name: '太った犬', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e6f2e0"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="68" rx="34" ry="25" fill="#e2b47e"/><ellipse cx="50" cy="74" rx="20" ry="15" fill="#f4dcb6" stroke="none"/><path d="M24 90q2 4 7 3M76 90q-2 4-7 3" fill="none"/><circle cx="50" cy="42" r="19" fill="#e2b47e"/><path d="M33 33q-8 4-6 18q5 1 8-6M67 33q8 4 6 18q-5 1-8-6" fill="#9a6a42"/><circle cx="43" cy="40" r="1.6" fill="#3a2e26"/><circle cx="57" cy="40" r="1.6" fill="#3a2e26"/><ellipse cx="50" cy="47" rx="3.5" ry="2.5" fill="#3a2e26"/><path d="M44 52q6 4 12 0" fill="none"/><path d="M48 54q2 7 4 0" fill="#ef8a8a" stroke-width="2"/><path d="M38 58q12 6 24 0" fill="none" stroke-width="2"/><ellipse cx="38" cy="47" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><ellipse cx="62" cy="47" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/></g></svg>' },
+    { id: 'cat', name: '寒そうな猫', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e1eefa"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="77" rx="15" ry="13" fill="#c9c3bd"/><path d="M33 34l2-15 11 9M67 34l-2-15-11 9" fill="#c9c3bd"/><circle cx="50" cy="44" r="18" fill="#c9c3bd"/><path d="M40 42l4 2-4 2M60 42l-4 2 4 2" fill="none" stroke-width="2.2"/><ellipse cx="50" cy="49" rx="3" ry="2.2" fill="#5d9bd5"/><path d="M43 55l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2" fill="none" stroke-width="2"/><path d="M31 60q19 9 38 0l1 7q-20 9-40 0z" fill="#e0605a"/><path d="M58 64l4 16 7-2-4-14" fill="#e0605a"/><path d="M19 36l-4 4 4 4-4 4M81 36l4 4-4 4 4 4" fill="none" stroke-width="2.2"/><path d="M22 70h8M26 66v8M23 67l6 6M29 67l-6 6" fill="none" stroke-width="1.8"/></g></svg>' },
+    { id: 'pig', name: '美味しそうな豚', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fde4e4"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M35 38l-4-13 13 7M65 38l4-13-13 7" fill="#f7b3c2"/><circle cx="50" cy="52" r="20" fill="#f7b3c2"/><ellipse cx="50" cy="57" rx="8" ry="6" fill="#f390a8"/><circle cx="47" cy="57" r="1.1" fill="#3a2e26"/><circle cx="53" cy="57" r="1.1" fill="#3a2e26"/><circle cx="42" cy="47" r="1.6" fill="#3a2e26"/><circle cx="58" cy="47" r="1.6" fill="#3a2e26"/><path d="M46 66q4 2 8 0" fill="none"/><ellipse cx="37" cy="58" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><ellipse cx="63" cy="58" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><path d="M17 40v14q0 4 3 4v24M14 40v8q0 4 6 4q6 0 6-4v-8M20 40v8" fill="none"/><path d="M82 40q-6 8-2 18h2v24" fill="#e8e8e8"/><path d="M43 28q-3-5 0-9M50 26q-3-5 0-10M57 28q-3-5 0-9" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'monkey', name: 'いたずら好きのサル', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f3ead8"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="46" r="9" fill="#a8754a"/><circle cx="72" cy="46" r="9" fill="#a8754a"/><circle cx="28" cy="46" r="4.5" fill="#f2c9a0" stroke="none"/><circle cx="72" cy="46" r="4.5" fill="#f2c9a0" stroke="none"/><circle cx="50" cy="46" r="21" fill="#a8754a"/><path d="M50 40q-6-8-13-3q-5 6 0 14q-3 12 13 13q16-1 13-13q5-8 0-14q-7-5-13 3z" fill="#f2c9a0"/><circle cx="43" cy="45" r="1.6" fill="#3a2e26"/><path d="M54 45q3-3 6 0" fill="none"/><path d="M38 38l6 2M62 37l-6 3" fill="none"/><circle cx="48" cy="52" r="0.9" fill="#3a2e26"/><circle cx="52" cy="52" r="0.9" fill="#3a2e26"/><path d="M41 56q9 7 18 0z" fill="#ffffff"/><path d="M53 59q2 6 5 1" fill="#ef8a8a" stroke-width="2"/><path d="M60 78q4-8 12-8q-2 6 6 10q-8 2-10-2q-2 6-8 0z" fill="#f6dc5a"/></g></svg>' },
+    { id: 'sheep', name: '毛を刈られず伸び放題の羊', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e9eedb"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M38 82v10M48 84v9M56 84v9M64 82v10" fill="none"/><circle cx="30" cy="36" r="11" fill="#fbf8ef"/><circle cx="44" cy="28" r="11" fill="#fbf8ef"/><circle cx="58" cy="28" r="11" fill="#fbf8ef"/><circle cx="71" cy="36" r="11" fill="#fbf8ef"/><circle cx="76" cy="52" r="11" fill="#fbf8ef"/><circle cx="72" cy="67" r="11" fill="#fbf8ef"/><circle cx="58" cy="75" r="11" fill="#fbf8ef"/><circle cx="42" cy="75" r="11" fill="#fbf8ef"/><circle cx="28" cy="67" r="11" fill="#fbf8ef"/><circle cx="24" cy="52" r="11" fill="#fbf8ef"/><circle cx="50" cy="52" r="24" fill="#fbf8ef" stroke="none"/><ellipse cx="50" cy="56" rx="9" ry="11" fill="#6b5a4e"/><circle cx="44" cy="47" r="6" fill="#fbf8ef"/><circle cx="50" cy="45" r="6" fill="#fbf8ef"/><circle cx="56" cy="47" r="6" fill="#fbf8ef"/><circle cx="46" cy="55" r="1.2" fill="#ffffff" stroke="none"/><circle cx="54" cy="55" r="1.2" fill="#ffffff" stroke="none"/><path d="M47 62q3 2 6 0" fill="none" stroke="#fbf8ef" stroke-width="2"/><path d="M33 50q3 4 0 8M67 50q-3 4 0 8M50 32q4 3 8 0" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'penguin', name: '勉強ができそうなペンギン', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e1ebf5"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="42" cy="91" rx="6" ry="3" fill="#f0a040"/><ellipse cx="58" cy="91" rx="6" ry="3" fill="#f0a040"/><ellipse cx="50" cy="60" rx="24" ry="30" fill="#3f4f66"/><ellipse cx="50" cy="66" rx="15" ry="21" fill="#ffffff"/><ellipse cx="50" cy="45" rx="15" ry="11" fill="#ffffff" stroke="none"/><circle cx="43" cy="44" r="5.5" fill="none" stroke-width="2.2"/><circle cx="57" cy="44" r="5.5" fill="none" stroke-width="2.2"/><path d="M48.5 44h3" fill="none" stroke-width="2.2"/><circle cx="43" cy="44" r="1.3" fill="#3a2e26"/><circle cx="57" cy="44" r="1.3" fill="#3a2e26"/><path d="M46 51l4 4 4-4z" fill="#f0a040"/><path d="M28 27l22-9 22 9-22 9z" fill="#2a2f3a"/><path d="M37 31v6q13 5 26 0v-6" fill="#2a2f3a"/><path d="M72 27v12" fill="none" stroke="#e8b830"/><circle cx="72" cy="40" r="1.8" fill="#e8b830" stroke="#e8b830"/><path d="M37 70l13 4 13-4v14l-13 4-13-4z" fill="#7ab0e0"/><path d="M50 74v14" fill="none"/></g></svg>' },
+    { id: 'camel', name: 'やる気のないラクダ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbeed3"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 80q2-22 18-24q6-12 14-2q8-10 14 2q10 4 10 24z" fill="#d9a86a"/><path d="M40 80v8M70 80v8" fill="none"/><path d="M12 80h78" fill="none" stroke-width="2"/><ellipse cx="24" cy="72" rx="13" ry="9" fill="#d9a86a"/><ellipse cx="17" cy="64" rx="3" ry="2" fill="#d9a86a"/><path d="M22 69h7M22 69q3.5 2 7 0" fill="#3a2e26" stroke-width="2"/><path d="M13 76q4 3 8 1q-2 3-6 3z" fill="#c08850"/><path d="M15 79v4" fill="none" stroke="#7ab0e0" stroke-width="2"/><path d="M44 46c-6 0-8-6-3-8c0-5 7-5 8-1c5-1 6 5 2 7c-1 3-5 3-7 2z" fill="#ffffff" stroke-width="2"/><circle cx="36" cy="56" r="1.8" fill="#ffffff" stroke-width="1.8"/><circle cx="31" cy="62" r="1.2" fill="#ffffff" stroke-width="1.5"/></g></svg>' },
+    { id: 'flamingo', name: '太って飛べそうにないフラミンゴ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fde6ee"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M46 72l-2 12l-6 8M58 72l2 20" fill="none" stroke-width="2.4"/><path d="M34 50c-10-10-10-24-1-28" fill="none" stroke-width="9"/><path d="M34 50c-10-10-10-24-1-28" fill="none" stroke="#f59ab4" stroke-width="3.6"/><ellipse cx="54" cy="55" rx="26" ry="21" fill="#f59ab4"/><path d="M72 48q10-6 12-2q-4 6-12 8" fill="#f8bccd"/><path d="M40 52q-10-4-10 2q4 4 10 2" fill="#f8bccd"/><circle cx="37" cy="22" r="8" fill="#f59ab4"/><circle cx="38" cy="20" r="1.6" fill="#3a2e26"/><path d="M43 21q8 1 8 7q-1 2-3 1q-1-4-5-4z" fill="#ffffff"/><path d="M48 26q1 3 3 3" fill="#3a2e26" stroke-width="2"/><path d="M84 36v4M88 38l-3 3M78 44l-1-3" fill="none" stroke-width="2"/><path d="M52 62q4 2 8 0" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'gorilla', name: '眼鏡をかけた雌ゴリラ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ece6f3"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="48" r="6" fill="#5d5a61"/><circle cx="74" cy="48" r="6" fill="#5d5a61"/><path d="M28 52c0-24 10-32 22-32s22 8 22 32c0 18-10 26-22 26s-22-8-22-26z" fill="#5d5a61"/><path d="M34 42q16-8 32 0q4 6-4 8h-24q-8-2-4-8z" fill="#b8a79a"/><ellipse cx="50" cy="61" rx="15" ry="11" fill="#b8a79a"/><circle cx="42" cy="44" r="6" fill="#ffffff" fill-opacity="0.5"/><circle cx="58" cy="44" r="6" fill="#ffffff" fill-opacity="0.5"/><path d="M48 44h4M36 43l-6-2M64 43l6-2" fill="none"/><circle cx="42" cy="44" r="1.3" fill="#3a2e26"/><circle cx="58" cy="44" r="1.3" fill="#3a2e26"/><path d="M38 39l-2-2M62 39l2-2" fill="none" stroke-width="2"/><ellipse cx="46" cy="58" rx="1.4" ry="1" fill="#3a2e26"/><ellipse cx="54" cy="58" rx="1.4" ry="1" fill="#3a2e26"/><path d="M44 66q6 3 12 0" fill="#e86a8a" stroke-width="2.4"/><ellipse cx="36" cy="56" rx="3.5" ry="2.2" fill="#f3a0b8" stroke="none"/><ellipse cx="64" cy="56" rx="3.5" ry="2.2" fill="#f3a0b8" stroke="none"/><path d="M60 24l-10-6v12zM60 24l10-6v12z" fill="#f36b9c"/><circle cx="60" cy="24" r="2.5" fill="#f36b9c"/></g></svg>' },
+    { id: 'squirrel', name: '笑いが止まらないリス', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbeadb"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-12 50 60)"><path d="M64 88c20-4 24-32 12-44c-8-8-20-4-18 6c8 2 10 14 2 24" fill="#d9894a"/><ellipse cx="50" cy="74" rx="16" ry="16" fill="#d9894a"/><ellipse cx="50" cy="76" rx="10" ry="11" fill="#f4d3ac"/><path d="M37 66q4 12 13 10" fill="none" stroke-width="9"/><path d="M37 66q4 12 13 10" fill="none" stroke="#d9894a" stroke-width="3.6"/><path d="M63 66q-4 12-13 10" fill="none" stroke-width="9"/><path d="M63 66q-4 12-13 10" fill="none" stroke="#d9894a" stroke-width="3.6"/><path d="M35 30l-2-13 10 7M65 30l2-13-10 7" fill="#d9894a"/><circle cx="50" cy="42" r="18" fill="#d9894a"/><path d="M37 34l6 3-6 3M63 34l-6 3 6 3" fill="none" stroke-width="2.6"/><path d="M35 43q-3 5 0 7q3-2 0-7zM65 43q-3 5 0 7q3-2 0-7z" fill="#8ccbf0" stroke-width="1.8"/><circle cx="50" cy="42" r="1.2" fill="#3a2e26"/><path d="M41 46q9 18 18 0z" fill="#d9534f"/><path d="M45 53q5-4 10 0q-5 4-10 0z" fill="#f39a9a" stroke="none"/></g><path d="M16 30l6 3M14 42h7M18 54l6-2M84 26l-6 4M86 38h-7M82 50l-6-1" fill="none" stroke-width="2.4"/></g></svg>' },
+    { id: 'bear', name: '冬眠中の熊', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e2def0"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 82q0-26 36-28q38 0 38 28z" fill="#a0703f"/><path d="M10 82h82" fill="none" stroke-width="2"/><circle cx="29" cy="58" r="5" fill="#a0703f"/><circle cx="48" cy="54" r="5" fill="#a0703f"/><circle cx="38" cy="66" r="15" fill="#a0703f"/><ellipse cx="38" cy="72" rx="7" ry="5" fill="#e1c39a"/><ellipse cx="38" cy="70" rx="2.5" ry="1.8" fill="#3a2e26"/><path d="M29 63q3 2 6 0M41 63q3 2 6 0" fill="none" stroke-width="2.2"/><path d="M36 75q2 2 4 0" fill="none" stroke-width="2"/><circle cx="42" cy="77" r="1.6" fill="#cfe8ff" stroke-width="1.6"/><path d="M60 74q4 4 10 2M72 72q4 4 10 2" fill="none" stroke-width="2"/><path d="M60 40h7l-7 8h7" fill="none"/><path d="M72 28h9l-9 10h9" fill="none"/><path d="M52 22h5l-5 6h5" fill="none"/></g></svg>' },
+    { id: 'redpanda', name: '立ち上がって威嚇しているレッサーパンダ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbe5d8"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M60 78q20 2 26-10" fill="none" stroke-width="11"/><path d="M60 78q20 2 26-10" fill="none" stroke="#c8562e" stroke-width="5.4"/><path d="M72 80l3-6M79 77l3-6" fill="none" stroke="#5a2e1e" stroke-width="2.4"/><path d="M40 92v-8M60 92v-8" fill="none" stroke="#5a2e1e" stroke-width="7"/><path d="M38 56q-14-8-18-24M62 56q14-8 18-24" fill="none" stroke-width="11"/><path d="M38 56q-14-8-18-24M62 56q14-8 18-24" fill="none" stroke="#5a2e1e" stroke-width="5.4"/><ellipse cx="50" cy="68" rx="15" ry="20" fill="#5a2e1e"/><ellipse cx="50" cy="66" rx="9" ry="13" fill="#c8562e" stroke="none"/><path d="M34 28l2-12 9 7M66 28l-2-12-9 7" fill="#c8562e"/><circle cx="50" cy="36" r="16" fill="#c8562e"/><path d="M36 40q4-6 8 0q6 4 12 0q4-6 8 0q2 10-14 12q-16-2-14-12z" fill="#ffffff"/><circle cx="40" cy="30" r="3" fill="#ffffff" stroke="none"/><circle cx="60" cy="30" r="3" fill="#ffffff" stroke="none"/><circle cx="43" cy="36" r="1.6" fill="#3a2e26"/><circle cx="57" cy="36" r="1.6" fill="#3a2e26"/><path d="M38 32l7 2M62 32l-7 2" fill="none" stroke-width="2"/><ellipse cx="50" cy="42" rx="2.2" ry="1.6" fill="#3a2e26"/><path d="M46 46q4-3 8 0" fill="none" stroke-width="2"/><path d="M14 22l4 4M12 32h5M86 22l-4 4M88 32h-5" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'molerat', name: 'きょとんとしているハダカデバネズミ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f4e8f0"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 90q-2-44 24-50q26 6 24 50z" fill="#f2bfae"/><circle cx="50" cy="48" r="18" fill="#f2bfae"/><circle cx="43" cy="44" r="1.1" fill="#3a2e26"/><circle cx="57" cy="44" r="1.1" fill="#3a2e26"/><path d="M44 36q6 2 12 0M40 54q-4 2-6 0M60 54q4 2 6 0M36 70q4 3 8 1M58 78q4 2 8-1" fill="none" stroke-width="2"/><ellipse cx="50" cy="54" rx="6" ry="4" fill="#eaa592"/><path d="M46 57h8v12h-8z" fill="#fffbea"/><path d="M50 57v12" fill="none" stroke-width="2"/><path d="M68 22q0-7 7-7t7 7q0 5-7 7v4" fill="none" stroke-width="3"/><circle cx="75" cy="39" r="1.6" fill="#3a2e26"/></g></svg>' },
+    { id: 'capybara', name: '水風呂で震えているカピバラ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#dff1f4"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M28 64v-26q0-16 22-16q22 0 22 16v26z" fill="#a98058"/><ellipse cx="34" cy="22" rx="4" ry="3" fill="#a98058"/><ellipse cx="66" cy="22" rx="4" ry="3" fill="#a98058"/><ellipse cx="50" cy="50" rx="13" ry="9" fill="#8e6a48"/><circle cx="40" cy="36" r="1.4" fill="#3a2e26"/><circle cx="60" cy="36" r="1.4" fill="#3a2e26"/><path d="M37 33l5-2M63 33l-5-2" fill="none" stroke-width="2"/><ellipse cx="45" cy="47" rx="1.4" ry="1" fill="#3a2e26"/><ellipse cx="55" cy="47" rx="1.4" ry="1" fill="#3a2e26"/><path d="M44 54l2-2 2 2 2-2 2 2 2-2 2 2" fill="none" stroke-width="2"/><path d="M8 62q8-4 14 0t14 0t14 0t14 0t14 0t14 0v14q-6 22-42 22t-42-22z" fill="#9fd3ea"/><path d="M60 62l8-6 7 6-7 7z" fill="#ffffff" stroke-width="2.2"/><path d="M22 70l6-5 6 5-6 6z" fill="#ffffff" stroke-width="2.2"/><path d="M20 32l-4 3 4 3-4 3M80 32l4 3-4 3 4 3" fill="none" stroke-width="2.2"/></g></svg>' },
+    { id: 'crocodile', name: '温泉でのぼせているワニ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fde6dc"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="40" r="8" fill="#7fb069"/><circle cx="46" cy="38" r="8" fill="#7fb069"/><path d="M18 70v-12q0-14 18-14h40q12 0 12 10v8q0 8-10 8z" fill="#7fb069"/><path d="M27 40q3 3 6 0M43 38q3 3 6 0" fill="none" stroke-width="2.2"/><ellipse cx="82" cy="49" rx="1.6" ry="1" fill="#3a2e26"/><path d="M36 62h46" fill="none" stroke-width="2.4"/><path d="M42 62l2 4 2-4M52 62l2 4 2-4M62 62l2 4 2-4M72 62l2 4 2-4" fill="#ffffff" stroke-width="1.8"/><ellipse cx="30" cy="56" rx="7" ry="4.5" fill="#e8524a" stroke="none" fill-opacity="0.75"/><ellipse cx="62" cy="53" rx="9" ry="4" fill="#e8524a" stroke="none" fill-opacity="0.6"/><path d="M20 28l32-5l3 6-34 4z" fill="#ffffff"/><path d="M30 27v5M41 25v5" fill="none" stroke="#7ab0e0" stroke-width="1.8"/><path d="M8 68q8-4 14 0t14 0t14 0t14 0t14 0t14 0v8q-6 22-42 22t-42-22z" fill="#f7c7a2"/><path d="M66 40q-4-5 0-10M78 38q-4-5 0-10M14 40q-4-5 0-10" fill="none" stroke-width="2.2"/><path d="M86 44l3-2M86 50l4 0" fill="none" stroke="#e05050" stroke-width="1.8"/></g></svg>' },
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = ICONS; else root.TU_ICONS = ICONS;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 家族ゲーム共通: 合言葉→家族キー、Firebase RTDB の REST/SSE クライアント、木の操作、参加中の一覧。
+ * 家族ホールデム（../../ポーカー/src/net.js, commit 9980293）から共通部分だけを取り出したもの。元は短歌（../../ゲーム/src/core.js）。
+ * 新しいゲームには tools/new_game.cjs が src/famnet.js として写す。ブラウザでは window.FAMNET、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+
+  // ---- 合言葉 → 家族キー（全ゲーム共通。データは {家族キー}/{ゲームの id} 以下） ----
+  const FAMILY_SALT = 'tsunagiuta-v1:';
+  const enc = (s) => new TextEncoder().encode(s);
+  const hex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  async function familyKey(pass) {
+    return 'f_' + hex(await root.crypto.subtle.digest('SHA-256', enc(FAMILY_SALT + String(pass).normalize('NFC').trim()))).slice(0, 32);
+  }
+
+  // ---- 木の操作（SSE の put / patch） ----
+  function splitPath(path) { return String(path || '/').split('/').filter(Boolean); }
+  const isEmpty = (v) => v == null || (typeof v === 'object' && Object.keys(v).length === 0);
+  const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+  function prune(node) {
+    if (!node || typeof node !== 'object') return node;
+    for (const k of Object.keys(node)) { node[k] = prune(node[k]); if (isEmpty(node[k])) delete node[k]; }
+    return isEmpty(node) ? null : node;
+  }
+  function applyPut(tree, path, data) {
+    const parts = splitPath(path);
+    if (parts.length === 0) return data == null ? null : clone(data);
+    tree = tree && typeof tree === 'object' ? tree : {};
+    let node = tree;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!node[parts[i]] || typeof node[parts[i]] !== 'object') node[parts[i]] = {};
+      node = node[parts[i]];
+    }
+    const last = parts[parts.length - 1];
+    if (data == null) delete node[last]; else node[last] = clone(data);
+    return prune(tree);
+  }
+  function applyPatch(tree, path, data) {
+    for (const k of Object.keys(data || {})) tree = applyPut(tree, (path === '/' ? '' : path) + '/' + k, data[k]);
+    return tree;
+  }
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (!v || typeof v !== 'object') return [];
+    const out = [];
+    for (const k of Object.keys(v)) if (/^\d+$/.test(k)) out[Number(k)] = v[k];
+    return out;
+  }
+
+  /** 番号つきキー（h0, h1… / a0, a1…）を数値順に、0 から最初の欠番の手前まで */
+  function seq(obj, prefix) {
+    const out = [];
+    if (!obj || typeof obj !== 'object') return out;
+    for (let i = 0; ; i++) { const v = obj[prefix + i]; if (v == null) break; out.push(v); }
+    return out;
+  }
+
+
+  /** 参加中（45秒以内に presence を書いた人）。名前順 */
+  function onlinePlayers(tree, now, offset) {
+    const ps = (tree && tree.presence) || {};
+    const t = now + (offset || 0);
+    return Object.keys(ps)
+      .filter((pid) => ps[pid] && typeof ps[pid].lastSeen === 'number' && t - ps[pid].lastSeen < 45000)
+      .map((pid) => ({ pid, name: String(ps[pid].name || ''), icon: ps[pid].icon || null }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ja') || a.pid.localeCompare(b.pid));
+  }
+
+  // ---- REST / SSE クライアント（短歌の写し） ----
+  class DeniedError extends Error {}
+  class DbClient {
+    constructor(baseUrl, key, opts) {
+      opts = opts || {};
+      this.base = String(baseUrl).replace(/\/+$/, '') + '/' + key;
+      this.fetch = opts.fetch || root.fetch.bind(root);
+      this.ES = opts.EventSource || root.EventSource;
+      this.tree = null; this.es = null; this.ready = false;
+    }
+    url(path) { return this.base + (path ? '/' + splitPath(path).join('/') : '') + '.json'; }
+    listen(onChange, onStatus) {
+      this.onChange = onChange; this.onStatus = onStatus || function () {};
+      if (this.es) this.es.close();
+      const es = new this.ES(this.url(''));
+      this.es = es;
+      this.lastEvent = Date.now();
+      const alive = () => { this.lastEvent = Date.now(); };
+      const handle = (type) => (ev) => {
+        if (es !== this.es) return;
+        alive();
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (e) { this.onStatus('error', 'bad event: ' + ev.data); return; }
+        if (!msg) return;
+        this.tree = type === 'put' ? applyPut(this.tree, msg.path, msg.data) : applyPatch(this.tree, msg.path, msg.data);
+        const first = type === 'put' && msg.path === '/';
+        if (first) this.ready = true;
+        onChange(this.tree);
+        if (first) this.onStatus('connected');
+      };
+      es.addEventListener('put', handle('put'));
+      es.addEventListener('patch', handle('patch'));
+      es.addEventListener('keep-alive', alive);
+      es.addEventListener('cancel', () => { es.close(); this.onStatus('denied'); });
+      es.addEventListener('auth_revoked', () => { es.close(); this.onStatus('denied'); });
+      es.onerror = () => {
+        if (es !== this.es) return;
+        if (es.readyState !== 2) { this.onStatus('reconnecting'); return; }
+        this.get('').then(
+          () => { this.onStatus('reconnecting'); setTimeout(() => this.ensureOpen(), 3000); },
+          (e) => {
+            if (e instanceof DeniedError) this.onStatus('denied');
+            else { this.onStatus('reconnecting', e.message); setTimeout(() => this.ensureOpen(), 5000); }
+          });
+      };
+    }
+    close() { if (this.es) this.es.close(); this.onChange = null; }
+    ensureOpen(maxSilenceMs) {
+      if (!this.es || !this.onChange) return;
+      const silent = maxSilenceMs && Date.now() - this.lastEvent > maxSilenceMs;
+      if (this.es.readyState === 2 || silent) this.listen(this.onChange, this.onStatus);
+    }
+    async send(method, path, value) {
+      const res = await this.fetch(this.url(path), { method, body: value === undefined ? undefined : JSON.stringify(value) });
+      if (res.status === 401 || res.status === 403) throw new DeniedError(method + ' ' + path + ' denied');
+      if (!res.ok) throw new Error(method + ' ' + path + ' → ' + res.status + ' ' + (await res.text()));
+      return res.json();
+    }
+    get(path) { return this.send('GET', path); }
+    put(path, value) { return this.send('PUT', path, value); }
+    patch(path, value) { return this.send('PATCH', path, value); }
+    remove(path) { return this.send('DELETE', path); }
+  }
+
+  // ---- 操作の道具 ----
+  const SERVER_TIME = { '.sv': 'timestamp' };
+  const ignoreDenied = (e) => { if (!(e instanceof DeniedError)) throw e; return false; };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  const api = { FAMILY_SALT, SERVER_TIME, familyKey, applyPut, applyPatch, asArray, seq, onlinePlayers, DbClient, DeniedError, ignoreDenied, newId };
+  if (isNode) module.exports = api;
+  else root.FAMNET = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>window.YY_MAP = {"note":"YOKOHAMA YARD の地図。x,y は地図画像（1000×2200）上の位置。walk は徒歩でつながる2点。lines は路線ごとの駅の並び（toyoko=東横・みなとみらい線、jr=JR、blue=地下鉄ブルーライン、ship=シーバス、air=ロープウェイ、bus=シャトルバス。空とバスは怪盗専用。探偵は徒歩・電車（となりの駅まで）・船を使える）。","nodes":[{"id":"yokohama","name":"横浜駅","x":150,"y":1020,"stops":["toyoko","jr","blue"],"no":17},{"id":"bayq","name":"ベイクォーター","x":330,"y":990,"stops":["ship"],"no":16},{"id":"shintaka","name":"新高島","x":250,"y":1160,"stops":["toyoko"],"no":19},{"id":"rinko","name":"臨港パーク","x":560,"y":1150,"stops":[],"no":20},{"id":"mmst","name":"みなとみらい駅","x":400,"y":1280,"stops":["toyoko"],"no":22},{"id":"landmark","name":"ランドマークタワー","x":300,"y":1380,"stops":[],"no":24},{"id":"kanransha","name":"観覧車","x":520,"y":1360,"stops":[],"no":25},{"id":"sakuragi","name":"桜木町","x":200,"y":1480,"stops":["jr","blue","air"],"no":27},{"id":"cupnoodle","name":"カップヌードルミュージアム","x":640,"y":1280,"stops":[],"no":23},{"id":"hammer","name":"ハンマーヘッド","x":860,"y":1360,"stops":["ship"],"no":26},{"id":"unga","name":"運河パーク","x":560,"y":1480,"stops":["air"],"no":28},{"id":"akarenga","name":"赤レンガ倉庫","x":800,"y":1480,"stops":["ship","bus"],"no":29},{"id":"bashamichi","name":"馬車道","x":400,"y":1600,"stops":["toyoko"],"no":31},{"id":"kannai","name":"関内","x":250,"y":1700,"stops":["jr","blue"],"no":33},{"id":"stadium","name":"横浜スタジアム","x":420,"y":1800,"stops":[],"no":38},{"id":"nihonodori","name":"日本大通り","x":540,"y":1720,"stops":["toyoko"],"no":36},{"id":"zounohana","name":"象の鼻パーク","x":700,"y":1640,"stops":[],"no":32},{"id":"osanbashi","name":"大さん橋","x":880,"y":1680,"stops":[],"no":35},{"id":"yamashita","name":"山下公園","x":780,"y":1830,"stops":["ship"],"no":39},{"id":"marine","name":"マリンタワー","x":700,"y":1940,"stops":[],"no":41},{"id":"chukagai","name":"中華街","x":540,"y":1900,"stops":[],"no":40},{"id":"motomachi","name":"元町・中華街駅","x":640,"y":2020,"stops":["toyoko"],"no":43},{"id":"ishikawa","name":"石川町","x":380,"y":1960,"stops":["jr"],"no":42},{"id":"minato","name":"港の見える丘公園","x":850,"y":2030,"stops":[],"no":44},{"id":"shinyoko","name":"新横浜","x":230,"y":300,"stops":["jr","blue","bus"],"no":4},{"id":"nissan","name":"日産スタジアム","x":140,"y":180,"stops":[],"no":1},{"id":"arena","name":"横浜アリーナ","x":380,"y":190,"stops":[],"no":2},{"id":"ramen","name":"ラーメン博物館","x":420,"y":360,"stops":[],"no":5},{"id":"kikuna","name":"菊名","x":580,"y":270,"stops":["toyoko","jr"],"no":3},{"id":"kishine","name":"岸根公園","x":200,"y":430,"stops":["blue"],"no":6},{"id":"katakura","name":"片倉町","x":150,"y":560,"stops":["blue"],"no":9},{"id":"mitsukami","name":"三ツ沢上町","x":130,"y":690,"stops":["blue"],"no":12},{"id":"mitsushimo","name":"三ツ沢下町","x":140,"y":820,"stops":["blue"],"no":14},{"id":"myorenji","name":"妙蓮寺","x":560,"y":400,"stops":["toyoko"],"no":7},{"id":"hakuraku","name":"白楽","x":500,"y":540,"stops":["toyoko"],"no":10},{"id":"higashihakuraku","name":"東白楽","x":460,"y":670,"stops":["toyoko"],"no":11},{"id":"tammachi","name":"反町","x":330,"y":820,"stops":["toyoko"],"no":15},{"id":"oguchi","name":"大口","x":780,"y":430,"stops":["jr"],"no":8},{"id":"higashikanagawa","name":"東神奈川","x":620,"y":760,"stops":["jr"],"no":13},{"id":"karena","name":"Kアリーナ","x":470,"y":1080,"stops":[],"no":18},{"id":"takashima","name":"高島町","x":120,"y":1270,"stops":["blue"],"no":21},{"id":"nogeyama","name":"野毛山動物園","x":130,"y":1600,"stops":[],"no":30},{"id":"isezaki","name":"伊勢佐木長者町","x":150,"y":1830,"stops":["blue"],"no":37},{"id":"kaiko","name":"開港記念会館","x":400,"y":1710,"stops":[],"no":34},{"id":"bochi","name":"外国人墓地","x":760,"y":2110,"stops":[],"no":45}],"walk":[["yokohama","bayq"],["yokohama","shintaka"],["bayq","shintaka"],["shintaka","mmst"],["shintaka","rinko"],["mmst","rinko"],["mmst","landmark"],["mmst","kanransha"],["landmark","sakuragi"],["landmark","kanransha"],["kanransha","cupnoodle"],["kanransha","unga"],["rinko","cupnoodle"],["cupnoodle","hammer"],["cupnoodle","unga"],["hammer","akarenga"],["unga","akarenga"],["sakuragi","bashamichi"],["unga","bashamichi"],["bashamichi","kannai"],["bashamichi","nihonodori"],["kannai","stadium"],["stadium","nihonodori"],["nihonodori","zounohana"],["akarenga","zounohana"],["zounohana","osanbashi"],["zounohana","yamashita"],["osanbashi","yamashita"],["nihonodori","chukagai"],["stadium","chukagai"],["stadium","ishikawa"],["chukagai","ishikawa"],["chukagai","yamashita"],["yamashita","marine"],["marine","chukagai"],["marine","motomachi"],["chukagai","motomachi"],["motomachi","ishikawa"],["motomachi","minato"],["marine","minato"],["nissan","shinyoko"],["shinyoko","arena"],["shinyoko","ramen"],["arena","ramen"],["arena","kikuna"],["ramen","kikuna"],["shinyoko","kishine"],["kishine","katakura"],["katakura","mitsukami"],["mitsukami","mitsushimo"],["mitsushimo","yokohama"],["mitsushimo","tammachi"],["tammachi","yokohama"],["tammachi","higashihakuraku"],["higashihakuraku","hakuraku"],["hakuraku","myorenji"],["myorenji","kikuna"],["kikuna","oguchi"],["oguchi","higashikanagawa"],["higashihakuraku","higashikanagawa"],["higashikanagawa","bayq"],["kishine","hakuraku"],["myorenji","oguchi"],["yokohama","takashima"],["takashima","shintaka"],["takashima","sakuragi"],["sakuragi","nogeyama"],["nogeyama","isezaki"],["isezaki","kannai"],["isezaki","ishikawa"],["kannai","kaiko"],["kaiko","bashamichi"],["kaiko","nihonodori"],["karena","bayq"],["karena","shintaka"],["karena","rinko"],["bochi","minato"],["bochi","motomachi"]],"lines":{"toyoko":["kikuna","myorenji","hakuraku","higashihakuraku","tammachi","yokohama","shintaka","mmst","bashamichi","nihonodori","motomachi"],"jr":["shinyoko","kikuna","oguchi","higashikanagawa","yokohama","sakuragi","kannai","ishikawa"],"blue":["shinyoko","kishine","katakura","mitsukami","mitsushimo","yokohama","takashima","sakuragi","kannai","isezaki"],"ship":["bayq","hammer","akarenga","yamashita"],"air":["sakuragi","unga"],"bus":["shinyoko","akarenga"]}};
+window.YY_MAPSVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 2200\" width=\"1000\" height=\"2200\">\n<polygon points=\"1000,560 820,640 720,800 520,900 420,960 470,1050 640,1110 760,1230 930,1300 930,1370 880,1460 860,1560 800,1600 940,1660 940,1730 840,1780 860,1880 1000,1940\" fill=\"#bcd9e6\" stroke=\"#8fb9cc\" stroke-width=\"3\"/>\n<path d=\"M882 760 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M812 900 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M942 1000 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M682 1000 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M882 1150 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M952 1420 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M942 1560 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M912 1820 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M802 720 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M582 980 q6 -7 12 0 t12 0 t12 0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<ellipse cx=\"560\" cy=\"1138\" rx=\"74\" ry=\"52\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"780\" cy=\"1818\" rx=\"84\" ry=\"50\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"850\" cy=\"2018\" rx=\"84\" ry=\"56\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"760\" cy=\"2098\" rx=\"64\" ry=\"50\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"130\" cy=\"1588\" rx=\"74\" ry=\"60\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"200\" cy=\"418\" rx=\"70\" ry=\"56\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"130\" cy=\"678\" rx=\"70\" ry=\"56\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"140\" cy=\"168\" rx=\"96\" ry=\"68\" fill=\"#cfe3b8\"/>\n<ellipse cx=\"700\" cy=\"1628\" rx=\"64\" ry=\"48\" fill=\"#cfe3b8\"/>\n<line x1=\"150\" y1=\"1020\" x2=\"330\" y2=\"990\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1020\" x2=\"250\" y2=\"1160\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"330\" y1=\"990\" x2=\"250\" y2=\"1160\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1160\" x2=\"400\" y2=\"1280\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1160\" x2=\"560\" y2=\"1150\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1280\" x2=\"560\" y2=\"1150\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1280\" x2=\"300\" y2=\"1380\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1280\" x2=\"520\" y2=\"1360\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"300\" y1=\"1380\" x2=\"200\" y2=\"1480\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"300\" y1=\"1380\" x2=\"520\" y2=\"1360\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"520\" y1=\"1360\" x2=\"640\" y2=\"1280\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"520\" y1=\"1360\" x2=\"560\" y2=\"1480\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"1150\" x2=\"640\" y2=\"1280\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"1280\" x2=\"860\" y2=\"1360\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"1280\" x2=\"560\" y2=\"1480\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"860\" y1=\"1360\" x2=\"800\" y2=\"1480\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"1480\" x2=\"800\" y2=\"1480\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"1480\" x2=\"400\" y2=\"1600\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"1480\" x2=\"400\" y2=\"1600\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1600\" x2=\"250\" y2=\"1700\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1600\" x2=\"540\" y2=\"1720\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1700\" x2=\"420\" y2=\"1800\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"1800\" x2=\"540\" y2=\"1720\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1720\" x2=\"700\" y2=\"1640\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"800\" y1=\"1480\" x2=\"700\" y2=\"1640\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1640\" x2=\"880\" y2=\"1680\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1640\" x2=\"780\" y2=\"1830\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"880\" y1=\"1680\" x2=\"780\" y2=\"1830\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1720\" x2=\"540\" y2=\"1900\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"1800\" x2=\"540\" y2=\"1900\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"1800\" x2=\"380\" y2=\"1960\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1900\" x2=\"380\" y2=\"1960\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1900\" x2=\"780\" y2=\"1830\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"780\" y1=\"1830\" x2=\"700\" y2=\"1940\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1940\" x2=\"540\" y2=\"1900\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1940\" x2=\"640\" y2=\"2020\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1900\" x2=\"640\" y2=\"2020\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"2020\" x2=\"380\" y2=\"1960\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"2020\" x2=\"850\" y2=\"2030\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1940\" x2=\"850\" y2=\"2030\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"140\" y1=\"180\" x2=\"230\" y2=\"300\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"230\" y1=\"300\" x2=\"380\" y2=\"190\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"230\" y1=\"300\" x2=\"420\" y2=\"360\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"380\" y1=\"190\" x2=\"420\" y2=\"360\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"380\" y1=\"190\" x2=\"580\" y2=\"270\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"360\" x2=\"580\" y2=\"270\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"230\" y1=\"300\" x2=\"200\" y2=\"430\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"430\" x2=\"150\" y2=\"560\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"560\" x2=\"130\" y2=\"690\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"130\" y1=\"690\" x2=\"140\" y2=\"820\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"140\" y1=\"820\" x2=\"150\" y2=\"1020\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"140\" y1=\"820\" x2=\"330\" y2=\"820\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"330\" y1=\"820\" x2=\"150\" y2=\"1020\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"330\" y1=\"820\" x2=\"460\" y2=\"670\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"460\" y1=\"670\" x2=\"500\" y2=\"540\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"500\" y1=\"540\" x2=\"560\" y2=\"400\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"400\" x2=\"580\" y2=\"270\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"580\" y1=\"270\" x2=\"780\" y2=\"430\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"780\" y1=\"430\" x2=\"620\" y2=\"760\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"460\" y1=\"670\" x2=\"620\" y2=\"760\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"620\" y1=\"760\" x2=\"330\" y2=\"990\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"430\" x2=\"500\" y2=\"540\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"400\" x2=\"780\" y2=\"430\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1020\" x2=\"120\" y2=\"1270\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"120\" y1=\"1270\" x2=\"250\" y2=\"1160\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"120\" y1=\"1270\" x2=\"200\" y2=\"1480\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"1480\" x2=\"130\" y2=\"1600\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"130\" y1=\"1600\" x2=\"150\" y2=\"1830\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1830\" x2=\"250\" y2=\"1700\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1830\" x2=\"380\" y2=\"1960\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1700\" x2=\"400\" y2=\"1710\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1710\" x2=\"400\" y2=\"1600\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1710\" x2=\"540\" y2=\"1720\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"470\" y1=\"1080\" x2=\"330\" y2=\"990\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"470\" y1=\"1080\" x2=\"250\" y2=\"1160\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"470\" y1=\"1080\" x2=\"560\" y2=\"1150\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"760\" y1=\"2110\" x2=\"850\" y2=\"2030\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"760\" y1=\"2110\" x2=\"640\" y2=\"2020\" stroke=\"#bfae88\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1020\" x2=\"330\" y2=\"990\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1020\" x2=\"250\" y2=\"1160\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"330\" y1=\"990\" x2=\"250\" y2=\"1160\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1160\" x2=\"400\" y2=\"1280\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1160\" x2=\"560\" y2=\"1150\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1280\" x2=\"560\" y2=\"1150\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1280\" x2=\"300\" y2=\"1380\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1280\" x2=\"520\" y2=\"1360\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"300\" y1=\"1380\" x2=\"200\" y2=\"1480\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"300\" y1=\"1380\" x2=\"520\" y2=\"1360\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"520\" y1=\"1360\" x2=\"640\" y2=\"1280\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"520\" y1=\"1360\" x2=\"560\" y2=\"1480\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"1150\" x2=\"640\" y2=\"1280\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"1280\" x2=\"860\" y2=\"1360\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"1280\" x2=\"560\" y2=\"1480\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"860\" y1=\"1360\" x2=\"800\" y2=\"1480\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"1480\" x2=\"800\" y2=\"1480\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"1480\" x2=\"400\" y2=\"1600\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"1480\" x2=\"400\" y2=\"1600\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1600\" x2=\"250\" y2=\"1700\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1600\" x2=\"540\" y2=\"1720\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1700\" x2=\"420\" y2=\"1800\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"1800\" x2=\"540\" y2=\"1720\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1720\" x2=\"700\" y2=\"1640\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"800\" y1=\"1480\" x2=\"700\" y2=\"1640\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1640\" x2=\"880\" y2=\"1680\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1640\" x2=\"780\" y2=\"1830\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"880\" y1=\"1680\" x2=\"780\" y2=\"1830\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1720\" x2=\"540\" y2=\"1900\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"1800\" x2=\"540\" y2=\"1900\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"1800\" x2=\"380\" y2=\"1960\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1900\" x2=\"380\" y2=\"1960\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1900\" x2=\"780\" y2=\"1830\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"780\" y1=\"1830\" x2=\"700\" y2=\"1940\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1940\" x2=\"540\" y2=\"1900\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1940\" x2=\"640\" y2=\"2020\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"540\" y1=\"1900\" x2=\"640\" y2=\"2020\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"2020\" x2=\"380\" y2=\"1960\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"640\" y1=\"2020\" x2=\"850\" y2=\"2030\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"700\" y1=\"1940\" x2=\"850\" y2=\"2030\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"140\" y1=\"180\" x2=\"230\" y2=\"300\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"230\" y1=\"300\" x2=\"380\" y2=\"190\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"230\" y1=\"300\" x2=\"420\" y2=\"360\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"380\" y1=\"190\" x2=\"420\" y2=\"360\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"380\" y1=\"190\" x2=\"580\" y2=\"270\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"420\" y1=\"360\" x2=\"580\" y2=\"270\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"230\" y1=\"300\" x2=\"200\" y2=\"430\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"430\" x2=\"150\" y2=\"560\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"560\" x2=\"130\" y2=\"690\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"130\" y1=\"690\" x2=\"140\" y2=\"820\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"140\" y1=\"820\" x2=\"150\" y2=\"1020\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"140\" y1=\"820\" x2=\"330\" y2=\"820\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"330\" y1=\"820\" x2=\"150\" y2=\"1020\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"330\" y1=\"820\" x2=\"460\" y2=\"670\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"460\" y1=\"670\" x2=\"500\" y2=\"540\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"500\" y1=\"540\" x2=\"560\" y2=\"400\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"400\" x2=\"580\" y2=\"270\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"580\" y1=\"270\" x2=\"780\" y2=\"430\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"780\" y1=\"430\" x2=\"620\" y2=\"760\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"460\" y1=\"670\" x2=\"620\" y2=\"760\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"620\" y1=\"760\" x2=\"330\" y2=\"990\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"430\" x2=\"500\" y2=\"540\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"560\" y1=\"400\" x2=\"780\" y2=\"430\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1020\" x2=\"120\" y2=\"1270\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"120\" y1=\"1270\" x2=\"250\" y2=\"1160\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"120\" y1=\"1270\" x2=\"200\" y2=\"1480\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"200\" y1=\"1480\" x2=\"130\" y2=\"1600\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"130\" y1=\"1600\" x2=\"150\" y2=\"1830\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1830\" x2=\"250\" y2=\"1700\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"1830\" x2=\"380\" y2=\"1960\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"250\" y1=\"1700\" x2=\"400\" y2=\"1710\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1710\" x2=\"400\" y2=\"1600\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"400\" y1=\"1710\" x2=\"540\" y2=\"1720\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"470\" y1=\"1080\" x2=\"330\" y2=\"990\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"470\" y1=\"1080\" x2=\"250\" y2=\"1160\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"470\" y1=\"1080\" x2=\"560\" y2=\"1150\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"760\" y1=\"2110\" x2=\"850\" y2=\"2030\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"760\" y1=\"2110\" x2=\"640\" y2=\"2020\" stroke=\"#fffdf6\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<line x1=\"221\" y1=\"298\" x2=\"191\" y2=\"428\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"192\" y1=\"427\" x2=\"142\" y2=\"557\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"141\" y1=\"559\" x2=\"121\" y2=\"689\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"121\" y1=\"691\" x2=\"131\" y2=\"821\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"131\" y1=\"820\" x2=\"141\" y2=\"1020\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"141\" y1=\"1019\" x2=\"111\" y2=\"1269\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"112\" y1=\"1273\" x2=\"192\" y2=\"1483\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"191\" y1=\"1482\" x2=\"241\" y2=\"1702\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"243\" y1=\"1695\" x2=\"143\" y2=\"1825\" stroke=\"#2a9fd0\" stroke-width=\"7\"/>\n<line x1=\"571\" y1=\"269\" x2=\"551\" y2=\"399\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"552\" y1=\"396\" x2=\"492\" y2=\"536\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"491\" y1=\"537\" x2=\"451\" y2=\"667\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"453\" y1=\"664\" x2=\"323\" y2=\"814\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"323\" y1=\"814\" x2=\"143\" y2=\"1014\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"143\" y1=\"1025\" x2=\"243\" y2=\"1165\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"244\" y1=\"1167\" x2=\"394\" y2=\"1287\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"391\" y1=\"1280\" x2=\"391\" y2=\"1600\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"394\" y1=\"1607\" x2=\"534\" y2=\"1727\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"531\" y1=\"1723\" x2=\"631\" y2=\"2023\" stroke=\"#1f3f7a\" stroke-width=\"7\"/>\n<line x1=\"229\" y1=\"291\" x2=\"579\" y2=\"261\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"229\" y1=\"291\" x2=\"579\" y2=\"261\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<line x1=\"586\" y1=\"263\" x2=\"786\" y2=\"423\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"586\" y1=\"263\" x2=\"786\" y2=\"423\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<line x1=\"788\" y1=\"434\" x2=\"628\" y2=\"764\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"788\" y1=\"434\" x2=\"628\" y2=\"764\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<line x1=\"624\" y1=\"768\" x2=\"154\" y2=\"1028\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"624\" y1=\"768\" x2=\"154\" y2=\"1028\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<line x1=\"159\" y1=\"1019\" x2=\"209\" y2=\"1479\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"159\" y1=\"1019\" x2=\"209\" y2=\"1479\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<line x1=\"209\" y1=\"1478\" x2=\"259\" y2=\"1698\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"209\" y1=\"1478\" x2=\"259\" y2=\"1698\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<line x1=\"258\" y1=\"1696\" x2=\"388\" y2=\"1956\" stroke=\"#2b2b2b\" stroke-width=\"8\"/>\n<line x1=\"258\" y1=\"1696\" x2=\"388\" y2=\"1956\" stroke=\"#ffffff\" stroke-width=\"4\" stroke-dasharray=\"12 12\"/>\n<polyline points=\"330,990 620,1060 885,1240 860,1360 915,1410 800,1480 925,1560 945,1765 780,1830\" fill=\"none\" stroke=\"#c8402a\" stroke-width=\"5\" stroke-dasharray=\"10 8\"/>\n<line x1=\"200\" y1=\"1480\" x2=\"560\" y2=\"1480\" stroke=\"#7a3fa0\" stroke-width=\"6\" stroke-dasharray=\"2 10\" stroke-linecap=\"round\"/>\n<g transform=\"translate(330,946)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-18 8 H18 L12 18 H-12 Z\" fill=\"#c8402a\"/><path d=\"M-10 8 V-2 H8 V8 Z\" fill=\"#fffdf6\"/><path d=\"M-1 -2 V-12 L8 -6 H-1\" fill=\"#f2b632\"/></g>\n<g transform=\"translate(560,1106)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"0\" cy=\"-6\" r=\"12\" fill=\"#5f9e5a\"/><path d=\"M0 6 V20\" stroke=\"#7a5533\" stroke-width=\"4\"/></g>\n<g transform=\"translate(300,1336)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-9 20 V-10 L-5 -18 H5 L9 -10 V20 Z\" fill=\"#dfe7ef\"/><path d=\"M-4 -18 V-23 H4 V-18\"/><path d=\"M-9 0 H9 M-9 10 H9 M-9 -9 H9\" stroke-width=\"1.5\"/></g>\n<g transform=\"translate(520,1316)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"0\" cy=\"-3\" r=\"15\" fill=\"#fffdf6\"/><path d=\"M0 -18 V12 M-15 -3 H15 M-10.6 -13.6 L10.6 7.6 M10.6 -13.6 L-10.6 7.6\" stroke-width=\"1.5\"/><path d=\"M-8 20 L0 -3 L8 20 Z\" fill=\"#c8402a\"/></g>\n<g transform=\"translate(640,1236)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-12 -12 H12 L8 18 H-8 Z\" fill=\"#fffdf6\"/><path d=\"M-11 -3 H11\" stroke=\"#c8402a\" stroke-width=\"5\"/><path d=\"M-4 -16 q4 -3 0 -7 M4 -16 q4 -3 0 -7\" stroke-width=\"1.5\" fill=\"none\"/></g>\n<g transform=\"translate(860,1316)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-4 20 V-8 H4 V20 Z\" fill=\"#8fa3b8\"/><path d=\"M-20 -8 H18 V-14 H-20 Z\" fill=\"#8fa3b8\"/><path d=\"M14 -8 V6 M-10 20 H10\"/></g>\n<g transform=\"translate(560,1436)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 -16 L20 -10\"/><path d=\"M0 -13 V-4\"/><rect x=\"-11\" y=\"-4\" width=\"22\" height=\"18\" rx=\"5\" fill=\"#7a3fa0\"/><rect x=\"-7\" y=\"0\" width=\"14\" height=\"7\" fill=\"#fffdf6\" stroke=\"none\"/></g>\n<g transform=\"translate(800,1436)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 20 V-2 L-10 -10 L0 -2 L10 -10 L20 -2 V20 Z\" fill=\"#c8402a\"/><path d=\"M-13 6 V14 M-6 6 V14 M6 6 V14 M13 6 V14\" stroke=\"#fffdf6\" stroke-width=\"3\"/></g>\n<g transform=\"translate(420,1756)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"0\" cy=\"4\" rx=\"20\" ry=\"14\" fill=\"#5f9e5a\"/><path d=\"M0 -5 L9 4 L0 13 L-9 4 Z\" fill=\"#d9b98a\"/><circle cx=\"0\" cy=\"4\" r=\"2.5\" fill=\"#fffdf6\"/></g>\n<g transform=\"translate(700,1596)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-16 16 V0 Q-16 -12 -2 -12 Q12 -12 12 0 Q21 0 18 13\" fill=\"#9aa7b5\"/><path d=\"M-6 16 V8 M4 16 V8\"/><circle cx=\"6\" cy=\"-4\" r=\"1.5\" fill=\"#14233a\"/></g>\n<g transform=\"translate(880,1636)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 10 Q-10 -8 0 6 Q10 -10 20 8 V18 H-20 Z\" fill=\"#b98a56\"/><path d=\"M-14 12 H14\" stroke-width=\"1.5\"/></g>\n<g transform=\"translate(780,1786)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 6 H20 L14 18 H-14 Z\" fill=\"#14233a\"/><path d=\"M-12 6 V-4 H10 V6 Z\" fill=\"#fffdf6\"/><path d=\"M-2 -4 V-14 H5 V-4 Z\" fill=\"#c8402a\"/></g>\n<g transform=\"translate(700,1896)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-6 20 L-3 -12 H3 L6 20 Z\" fill=\"#fffdf6\"/><path d=\"M-5 5 H5 M-4 -4 H4\" stroke=\"#c8402a\" stroke-width=\"3\"/><path d=\"M-6 -12 H6 L4 -18 H-4 Z\" fill=\"#c8402a\"/><path d=\"M0 -18 V-24\"/></g>\n<g transform=\"translate(540,1856)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-14 -4 V20 M14 -4 V20 M-5 -4 V20 M5 -4 V20\" stroke=\"#c8402a\" stroke-width=\"4\"/><path d=\"M-16 5 H16\" stroke=\"#f2b632\" stroke-width=\"4\"/><path d=\"M-21 -9 Q0 -20 21 -9 L16 -3 H-16 Z\" fill=\"#c8402a\"/></g>\n<g transform=\"translate(850,1986)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M0 3 V20 M0 13 q8 -2 10 -8\" stroke=\"#3f7d4a\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"0\" cy=\"-6\" r=\"10\" fill=\"#e06a8a\"/><circle cx=\"0\" cy=\"-6\" r=\"4\" fill=\"#f7b8c8\" stroke=\"none\"/></g>\n<g transform=\"translate(230,256)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 12 H16 Q23 12 20 6 Q14 -8 -2 -8 H-20 Z\" fill=\"#fffdf6\"/><path d=\"M-20 5 H19\" stroke=\"#1f4e8c\" stroke-width=\"3\"/><path d=\"M4 -4 H11 L14 1 H4 Z\" fill=\"#1f4e8c\" stroke=\"none\"/></g>\n<g transform=\"translate(140,136)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"0\" cy=\"4\" rx=\"21\" ry=\"14\" fill=\"#8fa3b8\"/><ellipse cx=\"0\" cy=\"4\" rx=\"13\" ry=\"7\" fill=\"#5f9e5a\"/><circle cx=\"0\" cy=\"4\" r=\"3.5\" fill=\"#fffdf6\"/></g>\n<g transform=\"translate(380,146)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 14 Q-20 -12 0 -12 Q20 -12 20 14 Z\" fill=\"#8fa3b8\"/><path d=\"M-22 14 H22\"/></g>\n<g transform=\"translate(420,316)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-12 -2 q4 -8 8 0 q4 -8 8 0 q4 -8 8 0\" fill=\"#f2d98a\"/><path d=\"M-18 -2 H18 Q16 18 0 18 Q-16 18 -18 -2 Z\" fill=\"#c8402a\"/><path d=\"M6 -20 L13 -4 M12 -21 L18 -6\"/></g>\n<g transform=\"translate(200,386)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"0\" cy=\"-6\" r=\"12\" fill=\"#5f9e5a\"/><path d=\"M0 6 V20\" stroke=\"#7a5533\" stroke-width=\"4\"/></g>\n<g transform=\"translate(130,646)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"0\" cy=\"-6\" r=\"12\" fill=\"#5f9e5a\"/><path d=\"M0 6 V20\" stroke=\"#7a5533\" stroke-width=\"4\"/></g>\n<g transform=\"translate(560,356)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"-12\" y=\"0\" width=\"24\" height=\"18\" fill=\"#fffdf6\"/><path d=\"M-21 -4 Q0 -18 21 -4 L14 0 H-14 Z\" fill=\"#4a5a6a\"/><path d=\"M-4 18 V7 H4 V18\"/></g>\n<g transform=\"translate(500,496)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"-16\" y=\"2\" width=\"32\" height=\"16\" fill=\"#fffdf6\"/><path d=\"M-18 -8 H18 L21 2 H-21 Z\" fill=\"#f2b632\"/><path d=\"M-6 18 V8 H6 V18\"/></g>\n<g transform=\"translate(470,1036)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-20 14 Q-20 -12 0 -12 Q20 -12 20 14 Z\" fill=\"#5b6fb5\"/><path d=\"M-22 14 H22\"/><text x=\"0\" y=\"10\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#ffffff\" stroke=\"none\" font-family=\"sans-serif\">K</text></g>\n<g transform=\"translate(130,1556)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g stroke=\"none\" fill=\"#7a5533\"><circle cx=\"0\" cy=\"8\" r=\"9\"/><circle cx=\"-11\" cy=\"-4\" r=\"4.5\"/><circle cx=\"-4\" cy=\"-11\" r=\"4.5\"/><circle cx=\"5\" cy=\"-11\" r=\"4.5\"/><circle cx=\"12\" cy=\"-4\" r=\"4.5\"/></g></g>\n<g transform=\"translate(400,1666)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"-16\" y=\"8\" width=\"32\" height=\"12\" fill=\"#b5533c\"/><path d=\"M-6 20 V-8 H6 V20 Z\" fill=\"#b5533c\"/><path d=\"M-8 -8 H8 L0 -22 Z\" fill=\"#3f7d4a\"/><circle cx=\"0\" cy=\"0\" r=\"3.5\" fill=\"#fffdf6\"/></g>\n<g transform=\"translate(760,2066)\" stroke=\"#14233a\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-9 20 V-4 Q-9 -14 0 -14 Q9 -14 9 -4 V20 Z\" fill=\"#c9cfd6\"/><path d=\"M0 -8 V8 M-5 -2 H5\" stroke-width=\"2.5\"/></g>\n<circle cx=\"350\" cy=\"1002\" r=\"10\" fill=\"#c8402a\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"350\" y=\"1006\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#ffffff\" font-family=\"sans-serif\">船</text>\n<circle cx=\"220\" cy=\"1492\" r=\"10\" fill=\"#7a3fa0\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"220\" y=\"1496\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#ffffff\" font-family=\"sans-serif\">空</text>\n<circle cx=\"880\" cy=\"1372\" r=\"10\" fill=\"#c8402a\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"880\" y=\"1376\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#ffffff\" font-family=\"sans-serif\">船</text>\n<circle cx=\"580\" cy=\"1492\" r=\"10\" fill=\"#7a3fa0\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"580\" y=\"1496\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#ffffff\" font-family=\"sans-serif\">空</text>\n<circle cx=\"820\" cy=\"1492\" r=\"10\" fill=\"#c8402a\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"820\" y=\"1496\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#ffffff\" font-family=\"sans-serif\">船</text>\n<circle cx=\"840\" cy=\"1492\" r=\"10\" fill=\"#f2b632\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"840\" y=\"1496\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#14233a\" font-family=\"sans-serif\">バ</text>\n<circle cx=\"800\" cy=\"1842\" r=\"10\" fill=\"#c8402a\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"800\" y=\"1846\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#ffffff\" font-family=\"sans-serif\">船</text>\n<circle cx=\"250\" cy=\"312\" r=\"10\" fill=\"#f2b632\" stroke=\"#fffdf6\" stroke-width=\"2\"/><text x=\"250\" y=\"316\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#14233a\" font-family=\"sans-serif\">バ</text>\n<g transform=\"translate(120,2090)\" stroke=\"#14233a\" stroke-width=\"2\" fill=\"none\"><circle r=\"38\" fill=\"#fffdf6\"/><path d=\"M0 -30 L8 0 L0 30 L-8 0 Z\" fill=\"#14233a\"/><path d=\"M-30 0 H30\"/><text x=\"0\" y=\"-44\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"900\" fill=\"#14233a\" stroke=\"none\" font-family=\"sans-serif\">N</text></g>\n</svg>";</script>
+<script>/* YOKOHAMA YARD: 地図・移動・人数ごとの設定・封（SHA-256）・ヒントの候補（仕様 docs/01_spec.md §1〜§3）
+ * 純粋な計算だけ。地図は引数で受ける（ブラウザではビルドで埋め込んだ window.YY_MAP）。
+ * ブラウザでは window.YYR、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+
+  // ---- 人数ごとの設定（あとで調整する数字はここだけ。原本 §4） ----
+  const CONFIG = {
+    minPlayers: 3, maxPlayers: 6,
+    turns: (d) => 20 - d * 2,                       // 探偵 d 人のターン数
+    doubles: (d) => Math.min(2, Math.max(0, d - 2)), // 2回動ける札
+    revealEvery: 4,                                  // 公開は4の倍数のターン
+    trainThief: 2, trainDet: 1,                      // 電車で動ける駅の数
+    limit: { start: 30000, thief: 15000, det: 30000, revealShow: 3000, open: 15000, lostGrace: 20000 },
+  };
+  /** 探偵 d 人の設定 {turns, doubles, reveals[]} */
+  function settingsFor(d) {
+    const turns = CONFIG.turns(d);
+    const reveals = [];
+    for (let t = CONFIG.revealEvery; t <= turns; t += CONFIG.revealEvery) reveals.push(t);
+    return { turns, doubles: CONFIG.doubles(d), reveals };
+  }
+
+  // ---- 地図と移動（sim.py の build と同じ考え方） ----
+  const TICKETS = ['walk', 'train', 'ship', 'air', 'bus'];
+  const TRAIN_LINES = ['toyoko', 'jr', 'blue'];
+  const DET_TICKETS = ['walk', 'train', 'ship'];
+  /**
+   * 地図 M から移動の表を作る。戻り値 { ids[], byId{id: node}, thief{id: {ticket: [行き先]}}, det{id: [行き先（乗り物は問わない）]}, dist{a: {b: 探偵の手数}} }
+   * 行き先は ids の順（map.json の nodes の順）に並べる（決定性）
+   */
+  function buildMap(M) {
+    const ids = M.nodes.map((n) => n.id), byId = {}, order = {};
+    M.nodes.forEach((n, i) => { byId[n.id] = n; order[n.id] = i; });
+    const mk = (reach) => {
+      const mv = {};
+      for (const i of ids) { mv[i] = {}; for (const t of TICKETS) mv[i][t] = new Set(); }
+      for (const [a, b] of M.walk) { mv[a].walk.add(b); mv[b].walk.add(a); }
+      for (const [k, line] of Object.entries(M.lines)) {
+        const t = TRAIN_LINES.includes(k) ? 'train' : k;
+        const r = t === 'train' ? reach : 1;
+        line.forEach((s, i) => { for (let j = Math.max(0, i - r); j <= Math.min(line.length - 1, i + r); j++) if (j !== i) mv[s][t].add(line[j]); });
+      }
+      const out = {};
+      for (const i of ids) { out[i] = {}; for (const t of TICKETS) out[i][t] = Array.from(mv[i][t]).sort((a, b) => order[a] - order[b]); }
+      return out;
+    };
+    const thief = mk(CONFIG.trainThief);
+    const d1 = mk(CONFIG.trainDet);
+    const det = {};
+    for (const i of ids) { const s = new Set(); for (const t of DET_TICKETS) for (const v of d1[i][t]) s.add(v); det[i] = Array.from(s).sort((a, b) => order[a] - order[b]); }
+    // 探偵の手数（幅優先）
+    const dist = {};
+    for (const s of ids) {
+      const d = { [s]: 0 }, q = [s];
+      for (let h = 0; h < q.length; h++) for (const v of det[q[h]]) if (!(v in d)) { d[v] = d[q[h]] + 1; q.push(v); }
+      dist[s] = d;
+    }
+    return { ids, byId, order, thief, det, detByTicket: d1, dist };
+  }
+  /** 怪盗が場所 from から行ける [乗り物, 行き先]（探偵のいる場所 block は除く） */
+  function thiefMoves(G, from, block) {
+    const b = new Set(block || []), out = [];
+    for (const t of TICKETS) for (const v of G.thief[from][t]) if (!b.has(v)) out.push([t, v]);
+    return out;
+  }
+  /** ヒントの候補の更新（原本 §6）: いまの候補 poss から乗り物 t で行ける場所。探偵のいる場所は除く。ids の順 */
+  function stepPoss(G, poss, t, block) {
+    const b = new Set(block || []), s = new Set();
+    for (const p of poss) for (const v of G.thief[p][t]) if (!b.has(v)) s.add(v);
+    return G.ids.filter((i) => s.has(i));
+  }
+
+  // ---- 封（SHA-256。標準の手順どおりの小さな実装。同期で使う） ----
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  function utf8(s) {
+    const out = [];
+    for (const ch of String(s)) {
+      let c = ch.codePointAt(0);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+  /** SHA-256 の16進（文字列は UTF-8 で） */
+  function sha256(str) {
+    const bytes = utf8(str), bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const W = new Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < bytes.length; off += 64) {
+      for (let i = 0; i < 16; i++) W[i] = (bytes[off + 4 * i] << 24) | (bytes[off + 4 * i + 1] << 16) | (bytes[off + 4 * i + 2] << 8) | bytes[off + 4 * i + 3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + W[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  /** 塩（ターン t の n 歩目。はじめの場所は t=0,n=0） */
+  const saltOf = (secret, t, n) => sha256(secret + ':' + t + ':' + n);
+  /** 封 */
+  const sealOf = (salt, id) => sha256(salt + ':' + id);
+  /** 封を開ける: 塩を知っていれば、どの場所の封かを ids から探す（無ければ null） */
+  function openSeal(G, salt, seal) { for (const id of G.ids) if (sealOf(salt, id) === seal) return id; return null; }
+  const isHex = (s, n) => typeof s === 'string' && s.length === n && /^[0-9a-f]+$/.test(s);
+
+  const api = { CONFIG, settingsFor, TICKETS, DET_TICKETS, buildMap, thiefMoves, stepPoss, sha256, saltOf, sealOf, openSeal, isHex };
+  if (isNode) module.exports = api;
+  else root.YYR = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 横浜ベイの逃走者: 進行の再生（純粋な計算。仕様 docs/01_spec.md §2〜§4・§9）
+ * 全端末が同じ meta と記録から同じ状態を出す。端末の時刻・presence は見ない。
+ * 怪盗の居場所は封（seal）だけが記録にあり、秘密（secret）が届いたときに全部を開けて検算する（§3・§9.1）。
+ * ブラウザでは window.YYE、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const Y = isNode ? require('./rules.js') : root.YYR;
+  const C = Y.CONFIG;
+
+  const ENGINE_VER = 1;
+  const KINDS = ['start', 'move', 'caught', 'stuck', 'end', 'to', 'lost'];
+  const SECRET_KINDS = ['caught', 'stuck', 'end'];
+
+  /** meta が正しくなければ理由（§9.5） */
+  function badMeta(meta, G) {
+    if (!meta || typeof meta !== 'object') return 'meta';
+    const ps = Array.from(meta.players || []), n = ps.length;
+    if (n < C.minPlayers || n > C.maxPlayers || new Set(ps).size !== n || !ps.every((p) => typeof p === 'string' && p)) return '参加者';
+    if (!ps.includes(meta.thief)) return '怪盗';
+    const dets = ps.filter((p) => p !== meta.thief);
+    const ds = meta.dstart || {};
+    if (Object.keys(ds).length !== dets.length || !dets.every((p) => G.byId[ds[p]])) return 'はじめの場所';
+    if (new Set(dets.map((p) => ds[p])).size !== dets.length) return 'はじめの場所';
+    if (typeof meta.hints !== 'boolean') return 'ヒント';
+    if (typeof meta.createdAt !== 'number') return '時刻';
+    return null;
+  }
+
+  /** 人ごとの版 {v0:{…,t}, …} → [{n, …}] */
+  function versions(obj) {
+    const out = [];
+    if (!obj || typeof obj !== 'object') return out;
+    for (const k of Object.keys(obj)) { const m = /^v(\d{1,2})$/.exec(k), x = obj[k]; if (m && x && typeof x.t === 'number') out.push(Object.assign({ n: Number(m[1]) }, x)); }
+    return out;
+  }
+  const arr = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b).map((k) => v[k]) : null);
+
+  /**
+   * 記録から状態を出す。rec = { log: [a0, a1, …], picks: {t: {pid: {vN: {to, t}}}} }、G = YYR.buildMap(地図)
+   * 主な戻り値: phase 'start'|'thief'|'det'|'open'|'final'、t（ターン）、start、limit、deadline、mark、stopped、
+   *   players、thief、dets、names、cfg {turns, doubles, reveals}、pos {pid: 場所}（探偵）、poss（ヒントの候補）、
+   *   trail [{t, tk[], at?}]（怪盗の足あと）、doublesLeft、picks（det の場面: {pid: {to, status}}）、result（final）
+   */
+  function replay(meta, rec, G) {
+    rec = rec || {};
+    const log = rec.log || [], pickRec = rec.picks || {};
+    const st = {
+      phase: 'start', t: 0, start: meta && meta.createdAt, limit: C.limit.start, stopped: null,
+      players: [], thief: null, dets: [], names: Object.assign({}, (meta && meta.names) || {}),
+      cfg: null, pos: {}, poss: [], trail: [], doublesLeft: 0, picks: {}, result: null, seals: [], hist: [],
+    };
+    const bad = badMeta(meta, G);
+    if (bad) { st.stopped = bad; return finish(st); }
+    st.players = meta.players.slice(); st.thief = meta.thief; st.dets = st.players.filter((p) => p !== meta.thief);
+    st.cfg = Y.settingsFor(st.dets.length);
+    st.doublesLeft = st.cfg.doubles;
+    for (const p of st.dets) st.pos[p] = meta.dstart[p];
+    st.hist[0] = Object.assign({}, st.pos); // hist[t] = ターン t の探偵の移動の後の位置（0 ははじめ）
+    const detSpots = () => st.dets.map((p) => st.pos[p]);
+    st.poss = G.ids.filter((i) => !detSpots().includes(i));
+
+    const begin = (phase, t, limit) => { st.phase = phase; st.start = t; st.limit = limit; st.picks = {}; };
+    const end = (result, t) => { st.result = result; st.phase = 'final'; st.start = t; st.limit = null; };
+    const isReveal = (t) => st.cfg.reveals.includes(t);
+    const thiefOk = (a) => a.p === st.thief && a.t >= st.start && a.t < st.start + st.limit + C.limit.lostGrace;
+
+    // ---- 探偵の選び（§9.2） ----
+    const pickList = (t) => {
+      const out = [];
+      const byP = pickRec[t] || {};
+      for (const p of st.dets) for (const v of versions(byP[p])) out.push(Object.assign({ p }, v));
+      return out.sort((a, b) => a.t - b.t || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0) || a.n - b.n);
+    };
+    /** 受理を処理する。{acc{pid:行き先}, first{pid:t}, close: 早締めの時刻 or null, status{pid}} */
+    const evalPicks = () => {
+      const before = Object.assign({}, st.pos), acc = {}, first = {}, status = {};
+      let close = null;
+      for (const v of pickList(st.t)) {
+        if (v.t < st.start || v.t >= st.start + st.limit) continue;
+        const to = v.to;
+        let ok = false;
+        if (to === 'stay') ok = true;
+        else if (typeof to === 'string' && G.byId[to] && G.det[before[v.p]].includes(to)) {
+          const othersAcc = st.dets.filter((q) => q !== v.p && q in acc).map((q) => acc[q]);
+          const othersBefore = st.dets.filter((q) => q !== v.p).map((q) => before[q]);
+          ok = !othersAcc.includes(to) && !othersBefore.includes(to);
+        }
+        if (!ok) { status[v.p] = 'taken'; continue; }
+        acc[v.p] = to === 'stay' ? before[v.p] : to;
+        status[v.p] = 'ok';
+        if (!(v.p in first)) first[v.p] = v.t;
+        if (st.dets.every((q) => q in first)) { close = v.t; break; }
+      }
+      return { acc, first, close, status };
+    };
+    const closeDet = (t, ev) => {
+      for (const p of st.dets) if (p in ev.acc) st.pos[p] = ev.acc[p];
+      st.hist[st.t] = Object.assign({}, st.pos);
+      st.poss = st.poss.filter((i) => !detSpots().includes(i));
+      if (!st.poss.length) { end({ winner: 'det', why: 'noneLeft', t: st.t, verified: false }, t); return; }
+      if (st.t >= st.cfg.turns) begin('open', t, C.limit.open);
+      else { st.t += 1; begin('thief', t, C.limit.thief); }
+    };
+
+    // ---- 怪盗の記録 ----
+    const validMove = (a) => {
+      const tk = arr(a.tk), seals = arr(a.seals);
+      if (!tk || !seals || !(tk.length === 1 || tk.length === 2) || seals.length !== tk.length) return null;
+      if (!tk.every((x) => Y.TICKETS.includes(x)) || !seals.every((x) => Y.isHex(x, 64))) return null;
+      if (tk.length === 2 && st.doublesLeft <= 0) return null;
+      const rev = isReveal(st.t);
+      if (rev !== (a.at != null || a.salt != null)) return null;
+      const block = detSpots();
+      let poss = st.poss;
+      for (const x of tk) poss = Y.stepPoss(G, poss, x, block);
+      if (rev) {
+        if (!G.byId[a.at] || !Y.isHex(a.salt, 64) || Y.sealOf(a.salt, a.at) !== seals[seals.length - 1] || !poss.includes(a.at)) return null;
+        poss = [a.at];
+      }
+      return { tk, seals, poss, at: rev ? a.at : null };
+    };
+    const applyMove = (m, t) => {
+      m.seals.forEach((s, n) => st.seals.push({ t: st.t, n, seal: s, tk: m.tk[n] }));
+      st.trail.push(m.at ? { t: st.t, tk: m.tk, at: m.at } : { t: st.t, tk: m.tk });
+      if (m.tk.length === 2) st.doublesLeft -= 1;
+      st.poss = m.poss;
+      if (!st.poss.length) { end({ winner: 'det', why: 'noneLeft', t: st.t, verified: false }, t); return; }
+      begin('det', t, C.limit.det + (isReveal(st.t) ? C.limit.revealShow : 0));
+    };
+    /** 秘密で全部の封を開けて検算する（§9.1）。kind: 'caught'|'stuck'|'end' */
+    const verify = (secret, kind) => {
+      const route = [];
+      const foul = (t, why) => ({ winner: 'det', why: 'foul', foul: why, t, verified: true, route });
+      const open = (t, n, seal) => Y.openSeal(G, Y.saltOf(secret, t, n), seal);
+      const s0 = st.seals[0];
+      const p0 = s0 ? open(0, 0, s0.seal) : null;
+      if (!p0) return foul(0, '封が開かない');
+      route.push({ t: 0, at: p0 });
+      if (Object.values(st.hist[0]).includes(p0)) return foul(0, 'はじめの場所に探偵がいた');
+      let cur = p0;
+      const turns = Array.from(new Set(st.seals.slice(1).map((s) => s.t)));
+      for (const t of turns) {
+        const before = Object.values(st.hist[t - 1] || {});
+        for (const s of st.seals.filter((x) => x.t === t)) {
+          const nx = open(s.t, s.n, s.seal);
+          if (!nx) return foul(t, '封が開かない');
+          if (!G.thief[cur][s.tk].includes(nx)) return foul(t, 'その乗り物では行けない場所');
+          if (before.includes(nx)) return foul(t, '探偵のいる場所に入った');
+          cur = nx; route.push({ t, tk: s.tk, at: nx });
+        }
+        const tr = st.trail.find((x) => x.t === t);
+        if (tr && tr.at && tr.at !== cur) return foul(t, '公開の場所が違う');
+        const after = st.hist[t];
+        if (after) {
+          const by = st.dets.find((p) => after[p] === cur);
+          if (by) return { winner: 'det', why: 'caught', t, by, at: cur, verified: true, route };
+        }
+      }
+      if (kind === 'stuck') {
+        if (Y.thiefMoves(G, cur, detSpots()).length) return foul(st.t, '動けるのに動けないと言った');
+        return { winner: 'det', why: 'stuck', t: st.t, at: cur, verified: true, route };
+      }
+      if (kind === 'caught') return foul(st.t, 'つかまっていないのに申告した');
+      if (st.phase === 'open') return { winner: 'thief', why: 'escaped', t: st.cfg.turns, at: cur, verified: true, route };
+      return foul(st.t, '終わる前に開けた');
+    };
+
+    /** 時刻 t までに、記録（選び）だけで締まる場面を進める */
+    const settle = (t) => {
+      for (let g = 0; g < 3 && st.phase === 'det'; g++) {
+        const ev = evalPicks();
+        if (ev.close == null || ev.close > t) return;
+        closeDet(ev.close, ev);
+      }
+    };
+
+    for (const a of log) {
+      if (!a || typeof a !== 'object' || typeof a.t !== 'number' || !KINDS.includes(a.k)) continue;
+      settle(a.t);
+      const m = markOf(st);
+      if (st.phase === 'final') {
+        // 候補が空で終わったあと、または U5 のあと: 怪盗の秘密が届けば検算で中身（だれが・どこで・逃げ道）を補う
+        if (SECRET_KINDS.includes(a.k) && a.p === st.thief && st.result && st.result.winner === 'det' && !st.result.verified && Y.isHex(a.secret, 32)) {
+          const v = verify(a.secret, a.k === 'end' ? 'caught' : a.k);
+          if (v.winner === 'det') st.result = Object.assign(v, { why: v.why === 'foul' && st.result.why === 'noneLeft' ? 'foul' : v.why });
+        }
+        continue;
+      }
+      if (a.f !== m) continue;
+      if (a.k === 'to') {
+        if (st.phase === 'det' && a.t >= st.start + st.limit) closeDet(a.t, evalPicks());
+        continue;
+      }
+      if (a.k === 'lost') {
+        if ((st.phase === 'start' || st.phase === 'thief' || st.phase === 'open') && a.t >= st.start + st.limit + C.limit.lostGrace) {
+          if (st.phase === 'start') end({ winner: null, why: 'aborted', t: 0, verified: false }, a.t);
+          else end({ winner: 'det', why: 'lost', t: st.t, verified: false }, a.t); // U5
+        }
+        continue;
+      }
+      if (!thiefOk(a)) continue; // 怪盗の記録は怪盗だけ・受付時間のうち（観戦者・探偵の記録は無視）
+      if (st.phase === 'start' && a.k === 'start') {
+        if (!Y.isHex(a.seal, 64)) continue;
+        st.seals.push({ t: 0, n: 0, seal: a.seal });
+        st.t = 1; begin('thief', a.t, C.limit.thief);
+      } else if (st.phase === 'thief' && a.k === 'move') {
+        const mv = validMove(a);
+        if (mv) applyMove(mv, a.t);
+      } else if ((st.phase === 'thief' && (a.k === 'caught' || a.k === 'stuck')) || (st.phase === 'open' && (a.k === 'end' || a.k === 'caught'))) {
+        if (!Y.isHex(a.secret, 32)) continue;
+        end(verify(a.secret, a.k), a.t);
+      }
+    }
+    settle(Infinity);
+    if (st.phase === 'det') { const ev = evalPicks(); for (const p of st.dets) st.picks[p] = { to: p in ev.acc ? ev.acc[p] : null, status: ev.status[p] || null }; }
+    return finish(st);
+  }
+
+  function markOf(st) {
+    if (st.phase === 'thief' || st.phase === 'det') return st.phase + ':' + st.t;
+    return st.phase;
+  }
+  function finish(st) {
+    st.mark = markOf(st);
+    st.deadline = !st.stopped && st.limit != null ? st.start + st.limit : null;
+    return st;
+  }
+
+  // ---- 怪盗の端末で使う（再生には入れない） ----
+  /** 秘密と封から、怪盗のいまの場所 */
+  function thiefPos(G, st, secret) {
+    let cur = null;
+    for (const s of st.seals) cur = Y.openSeal(G, Y.saltOf(secret, s.t, s.n), s.seal) || cur;
+    return cur;
+  }
+  /** 怪盗の move の記録を作る。steps: [[乗り物, 行き先], …]（1〜2歩） */
+  function makeMove(st, secret, steps) {
+    const seals = steps.map(([, to], n) => Y.sealOf(Y.saltOf(secret, st.t, n), to));
+    const a = { k: 'move', tk: steps.map((s) => s[0]), seals };
+    if (st.cfg.reveals.includes(st.t)) { const n = steps.length - 1; a.at = steps[n][1]; a.salt = Y.saltOf(secret, st.t, n); }
+    return a;
+  }
+  const makeStart = (secret, at) => ({ k: 'start', seal: Y.sealOf(Y.saltOf(secret, 0, 0), at) });
+  /** はじめの場所の自動: 最も近い探偵までの手数が最大の場所（rnd で1つ） */
+  function farthest(G, st, rnd) {
+    const spots = st.dets.map((p) => st.pos[p]);
+    let best = -1, out = [];
+    for (const i of G.ids) {
+      if (spots.includes(i)) continue;
+      const d = Math.min(...spots.map((s) => (G.dist[s][i] != null ? G.dist[s][i] : 99)));
+      if (d > best) { best = d; out = [i]; } else if (d === best) out.push(i);
+    }
+    return out[Math.floor(rnd() * out.length)];
+  }
+
+  const api = { ENGINE_VER, KINDS, badMeta, versions, replay, markOf, thiefPos, makeMove, makeStart, farthest };
+  if (isNode) module.exports = api;
+  else root.YYE = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 横浜ベイの逃走者: 練習モードのコンピューターの探偵（仕様 §9.6）
+ * sim.py の考え方: 公開の候補（ヒント）だけを見て、別々の候補を担当して近づく。ときどき（mistake の割合）でたらめに動く。
+ * 怪盗の本当の場所は見ない。ブラウザでは window.YYC、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+
+  /**
+   * 探偵全員の行き先 {pid: 場所id | 'stay'}。st は再生の状態（det の場面）、G は地図、rnd は乱数
+   * 動く前の他の探偵の場所と、先に決めた行き先には入らない（仕様 D2・§9.2 と同じ条件）
+   */
+  function detPicks(G, st, rnd, mistake) {
+    mistake = mistake == null ? 0.15 : mistake;
+    const targets = st.poss.length ? st.poss : G.ids;
+    const near = (p) => Math.min(...targets.map((q) => (G.dist[st.pos[p]][q] != null ? G.dist[st.pos[p]][q] : 99)));
+    const order = st.dets.slice().sort((a, b) => near(a) - near(b) || (a < b ? -1 : 1));
+    const before = st.dets.map((p) => st.pos[p]);
+    const chosen = {}, taken = new Set();
+    for (const p of order) {
+      const from = st.pos[p];
+      const used = new Set(Object.values(chosen));
+      const cands = G.det[from].filter((v) => !before.includes(v) && !used.has(v)).concat([from]);
+      if (rnd() < mistake) { const v = cands[Math.floor(rnd() * cands.length)]; chosen[p] = v; continue; }
+      const free = targets.filter((q) => !taken.has(q));
+      const pool = free.length ? free : targets;
+      let tg = pool[0], best = Infinity;
+      for (const q of pool) { const d = (G.dist[from][q] != null ? G.dist[from][q] : 99) + rnd() * 0.5; if (d < best) { best = d; tg = q; } }
+      taken.add(tg);
+      let pick = from; best = Infinity;
+      for (const v of cands) { const d = (G.dist[v][tg] != null ? G.dist[v][tg] : 99) + rnd() * 0.3; if (d < best) { best = d; pick = v; } }
+      chosen[p] = pick;
+    }
+    const out = {};
+    for (const p of st.dets) out[p] = chosen[p] === st.pos[p] ? 'stay' : chosen[p];
+    return out;
+  }
+
+  const api = { detPicks };
+  if (isNode) module.exports = api;
+  else root.YYC = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 横浜ベイの逃走者: Firebase ルール・記録の読み書き・進行の当番（仕様 docs/01_spec.md §4・§5・§9）
+ * 進行の計算は engine.js、地図と封は rules.js、通信の部品は famnet.js。ブラウザでは window.GAME、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const F = isNode ? require('./famnet.js') : root.FAMNET;
+  const E = isNode ? require('./engine.js') : root.YYE;
+  const Y = isNode ? require('./rules.js') : root.YYR;
+  const ID = 'yard'; // Firebase 上の置き場所 {家族キー}/yard （台帳 games.json の id と同じ）
+  const C = Y.CONFIG;
+
+  /** Firebase ルール（{家族キー}/yard の部分）。共通の道具（ゲーム仕様書/tools/make_rules.cjs）が全ゲーム分にまとめる */
+  function rules(fk) {
+    const base = fk + '/' + ID;
+    const cur = "root.child('" + base + "/current').val() === $tid";
+    const open = "!root.child('" + base + "/tables/' + $tid + '/after').exists()";
+    const once = (extra) => '!data.exists() && ' + cur + ' && ' + open + (extra ? ' && ' + extra : '');
+    const tNow = "newData.child('t').val() === now";
+    const str = (p, max) => "newData.child('" + p + "').isString() && newData.child('" + p + "').val().length <= " + max;
+    const optStr = (p, max) => "(!newData.child('" + p + "').exists() || (" + str(p, max) + '))';
+    const enumOf = (p, vals) => '(' + vals.map((v) => "newData.child('" + p + "').val() === " + JSON.stringify(v)).join(' || ') + ')';
+    const only = (names, extra) => { const o = {}; for (const n of names) o[n] = { '.validate': true }; o.$other = { '.validate': false }; return Object.assign(o, extra || {}); };
+    const hexLen = (n) => ({ '.validate': 'newData.isString() && newData.val().length === ' + n + ' && newData.val().matches(/^[0-9a-f]+$/)' });
+    const twoOf = (leaf) => ({ '.validate': "newData.child('0').exists() && !newData.child('2').exists()", 0: leaf, 1: leaf, $other: { '.validate': false } });
+    const tk = { '.validate': '(' + Y.TICKETS.map((x) => "newData.val() === '" + x + "'").join(' || ') + ')' };
+    const nodeId = { '.validate': 'newData.isString() && newData.val().length >= 1 && newData.val().length <= 20' };
+    const pCount = "newData.child('players/2').exists() && !newData.child('players/" + C.maxPlayers + "').exists()";
+    return {
+      presence: { $pid: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) }, only(['name', 'lastSeen', 'icon'])) },
+      settings: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['hints'])" }, only([], { hints: { '.validate': 'newData.isBoolean()' } })),
+      current: {
+        '.write': '!data.exists() || !newData.exists()',
+        '.validate': "newData.isString() && root.child('" + base + "/tables/' + newData.val() + '/meta').exists()",
+      },
+      tables: {
+        $tid: {
+          '.write': '!newData.exists()', // テーブルごと消す（中止・片付け）だけ
+          meta: Object.assign({
+            '.write': '!data.exists()',
+            '.validate': "newData.hasChildren(['players','names','host','thief','dstart','hints','ver','createdAt']) && " + pCount + " && newData.child('host').isString() && newData.child('thief').isString() && newData.child('hints').isBoolean() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
+          }, only(['players', 'names', 'icons', 'host', 'thief', 'hints', 'ver', 'createdAt'], { dstart: { $pid: nodeId } })),
+          log: {
+            $i: Object.assign({
+              '.write': once("$i.matches(/^a[0-9]+$/) && $i.length <= 6"),
+              '.validate': "newData.hasChildren(['p','k','f','t']) && " + tNow + ' && ' + str('p', 40) + ' && ' + enumOf('k', E.KINDS) + ' && ' + str('f', 12),
+            }, only(['p', 'k', 'f', 't'], { seal: hexLen(64), salt: hexLen(64), secret: hexLen(32), at: nodeId, tk: twoOf(tk), seals: twoOf(hexLen(64)) })),
+          },
+          picks: {
+            $t: {
+              $pid: {
+                $v: Object.assign({
+                  '.write': once("$t.matches(/^[1-9][0-9]?$/) && $v.matches(/^v[0-9][0-9]?$/)"),
+                  '.validate': "newData.hasChildren(['to','t']) && " + str('to', 20) + ' && ' + tNow,
+                }, only(['to', 't'])),
+              },
+            },
+          },
+          after: Object.assign({
+            '.write': '!data.exists() && ' + cur,
+            '.validate': "newData.hasChildren(['k','by','t']) && " + tNow + ' && ' + enumOf('k', ['lobby', 'again']) + " && newData.child('by').isString()",
+          }, only(['k', 'by', 't'])),
+          $other: { '.validate': false },
+        },
+      },
+      $other: { '.validate': false },
+    };
+  }
+
+  // ---- 木を読む ----
+  const arr = (v) => F.asArray(v);
+  function parseTable(tid, raw) {
+    if (!raw || !raw.meta) return null;
+    const m = raw.meta;
+    const meta = { players: arr(m.players), names: m.names || {}, icons: m.icons || {}, host: m.host, thief: m.thief, dstart: m.dstart || {}, hints: m.hints, ver: m.ver, createdAt: m.createdAt };
+    const log = F.seq(raw.log, 'a').map((a) => (a && (a.tk || a.seals) ? Object.assign({}, a, { tk: arr(a.tk), seals: arr(a.seals) }) : a));
+    const picks = {};
+    if (raw.picks && typeof raw.picks === 'object') for (const k of Object.keys(raw.picks)) if (/^[1-9][0-9]?$/.test(k) && raw.picks[k]) picks[Number(k)] = raw.picks[k];
+    return { id: tid, meta, log, picks, after: raw.after || null };
+  }
+  /** 木から今のテーブルと状態。table が null なら待合室 */
+  function derive(tree, G) {
+    const tid = tree && tree.current;
+    const table = tid && tree.tables ? parseTable(tid, tree.tables[tid]) : null;
+    if (!table) return { table: null, st: null, verMismatch: false };
+    if (table.meta.ver !== E.ENGINE_VER) return { table, st: null, verMismatch: true };
+    return { table, st: E.replay(table.meta, table, G), verMismatch: false };
+  }
+  const hintsOn = (settings) => !(settings && settings.hints === false);
+
+  // ---- 書く（拒否＝他の人が先に書いた → false） ----
+  const tryPut = async (db, path, v) => { try { await db.put(path, v); return true; } catch (e) { return F.ignoreDenied(e); } };
+  const Actions = {
+    presence(db, pid, name, icon) {
+      const v = { name: String(name).slice(0, 12), lastSeen: F.SERVER_TIME };
+      if (icon) v.icon = String(icon).slice(0, 20);
+      return db.put('presence/' + pid, v);
+    },
+    setHints: (db, on) => db.put('settings', { hints: !!on }),
+    /**
+     * カードをくばる（はじめる）。online: 参加者 [{pid,name,icon}]。押した人が席の先頭。怪盗と探偵のはじめの場所はくじ（rnd）
+     * 戻り値: tid（自分が始めた）/ false（先に始められた）
+     */
+    async start(db, tree, online, pid, G, rnd, now) {
+      const n = online.length;
+      if (n < C.minPlayers || n > C.maxPlayers) throw new Error(C.minPlayers + '〜' + C.maxPlayers + '人で遊べます（いま' + n + '人）');
+      const curT = tree && tree.current;
+      for (const [old, tv] of Object.entries((tree && tree.tables) || {})) {
+        const made = tv && tv.meta && typeof tv.meta.createdAt === 'number' ? tv.meta.createdAt : 0;
+        if (old !== curT && (now == null || made < now - 60000)) await db.remove('tables/' + old).catch(F.ignoreDenied);
+      }
+      const me = online.find((p) => p.pid === pid);
+      const ordered = (me ? [me] : []).concat(online.filter((p) => p.pid !== pid));
+      const players = ordered.map((p) => p.pid);
+      const names = {}, icons = {};
+      for (const p of ordered) { names[p.pid] = p.name; if (p.icon) icons[p.pid] = p.icon; }
+      const thief = players[Math.floor(rnd() * n)];
+      const pool = G.ids.slice();
+      const dstart = {};
+      for (const p of players) if (p !== thief) { const i = Math.floor(rnd() * pool.length); dstart[p] = pool[i]; pool.splice(i, 1); }
+      const meta = { players, names, icons, host: pid, thief, dstart, hints: hintsOn(tree && tree.settings), ver: E.ENGINE_VER, createdAt: F.SERVER_TIME };
+      const tid = F.newId();
+      await db.put('tables/' + tid + '/meta', meta);
+      let ok = false;
+      try { await db.put('current', tid); ok = true; } catch (e) { F.ignoreDenied(e); }
+      if (!ok) {
+        try {
+          const c2 = await db.get('current');
+          if (c2 && c2 !== tid && !(await db.get('tables/' + c2 + '/meta'))) { await db.remove('current'); await db.put('current', tid); ok = true; }
+        } catch (e) { F.ignoreDenied(e); }
+      }
+      if (!ok) { await db.remove('tables/' + tid).catch(F.ignoreDenied); return false; }
+      return tid;
+    },
+    /** 記録を i 番に書く。a: {p, k, f, …} */
+    act(db, tid, i, a) {
+      const v = { p: a.p, k: a.k, f: a.f, t: F.SERVER_TIME };
+      for (const k of ['seal', 'salt', 'secret', 'at']) if (a[k] != null) v[k] = a[k];
+      if (a.tk) v.tk = a.tk.slice();
+      if (a.seals) v.seals = a.seals.slice();
+      return tryPut(db, 'tables/' + tid + '/log/a' + i, v);
+    },
+    /** 探偵の選び（版 n）。to は場所の id か 'stay' */
+    pick: (db, tid, t, pid, n, to) => tryPut(db, 'tables/' + tid + '/picks/' + t + '/' + pid + '/v' + n, { to, t: F.SERVER_TIME }),
+    async after(db, tree, tid, k, pid, online, G, rnd, now) {
+      if (!(await tryPut(db, 'tables/' + tid + '/after', { k, by: pid, t: F.SERVER_TIME }))) return false;
+      if ((await db.get('current')) === tid) await db.remove('current');
+      if (k === 'lobby') return 'lobby';
+      return Actions.start(db, Object.assign({}, tree, { current: null }), online, pid, G, rnd, now);
+    },
+    async cleanup(db, tid) {
+      if ((await db.get('current')) !== tid) return false;
+      await db.remove('current').catch(F.ignoreDenied);
+      return true;
+    },
+    async abort(db, tid) {
+      if ((await db.get('current')) !== tid) return false;
+      await db.remove('current').catch(F.ignoreDenied);
+      await db.remove('tables/' + tid).catch(F.ignoreDenied);
+      return true;
+    },
+  };
+  /** 自分の版の数（次に書く番号） */
+  const myVersionCount = (table, t, pid) => Object.keys(((table.picks[t] || {})[pid]) || {}).filter((k) => /^v\d+$/.test(k)).length;
+
+  /**
+   * だれが書いてもよい進行の記録。now はサーバー時刻
+   * { kind:'to'|'lost', i, f } / { kind:'cleanup' } / null
+   */
+  const TO_GRACE = 1500, AFTER_STALL = 8000;
+  function duty(tree, table, st, now) {
+    if (!table || !st || st.stopped) return null;
+    if (table.after) return typeof table.after.t === 'number' && now >= table.after.t + AFTER_STALL ? { kind: 'cleanup' } : null;
+    if (st.deadline == null) return null;
+    if (st.phase === 'det' && now >= st.deadline + TO_GRACE) return { kind: 'to', i: table.log.length, f: st.mark };
+    if ((st.phase === 'start' || st.phase === 'thief' || st.phase === 'open') && now >= st.deadline + C.limit.lostGrace + TO_GRACE) return { kind: 'lost', i: table.log.length, f: st.mark };
+    return null;
+  }
+  /**
+   * 怪盗の端末だけが書く記録（仕様 §3・§9.3）。secret は怪盗の端末の秘密、rnd は怪盗の端末の乱数
+   * 戻り値: 書く記録 {k, …}（p・f は呼ぶ側で足す）か null
+   *  start: 締め切りで自動のはじめの場所 / thief: つかまっていれば caught、動けなければ stuck、締め切りで自動の move / open: end
+   */
+  function thiefDuty(G, st, secret, now, rnd) {
+    if (st.phase === 'start') return now >= st.deadline ? E.makeStart(secret, E.farthest(G, st, rnd)) : null;
+    if (st.phase === 'open') return { k: 'end', secret };
+    // 候補が空で終わったとき（秘密なしで探偵の勝ち）: 秘密を出して、だれが・どこで・逃げ道を補う（§9.1）
+    if (st.phase === 'final' && st.result && st.result.winner === 'det' && !st.result.verified && st.result.why === 'noneLeft') return { k: 'caught', secret };
+    if (st.phase !== 'thief') return null;
+    const cur = E.thiefPos(G, st, secret);
+    if (!cur) return null;
+    if (st.dets.some((p) => st.pos[p] === cur)) return { k: 'caught', secret };
+    const mv = Y.thiefMoves(G, cur, st.dets.map((p) => st.pos[p]));
+    if (!mv.length) return { k: 'stuck', secret };
+    if (now < st.deadline) return null;
+    return E.makeMove(st, secret, [mv[Math.floor(rnd() * mv.length)]]); // 時間切れの自動の移動（札は使わない）
+  }
+  /** 秘密（16進32字）を作る */
+  function newSecret(rnd) { let s = ''; for (let i = 0; i < 32; i++) s += Math.floor(rnd() * 16).toString(16); return s; }
+
+  const api = { ID, TO_GRACE, AFTER_STALL, rules, parseTable, derive, hintsOn, Actions, myVersionCount, duty, thiefDuty, newSecret };
+  if (isNode) module.exports = api;
+  else root.GAME = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  'use strict';
+  // ======== 設定 ========
+  const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const VERSION = 'v1.0.0';
+  // =====================
+  const F = window.FAMNET, G2 = window.GAME, E = window.YYE, Y = window.YYR, CPU = window.YYC;
+  const MAP = window.YY_MAP, MAPSVG = window.YY_MAPSVG || '';
+  const GM = Y.buildMap(MAP);
+  const ICONS = window.TU_ICONS || [];
+  const PASS_MIN = 12;
+  const LS = { pid: 'tu.pid', name: 'tu.name', icon: 'tu.icon', pass: 'tu.pass', sound: 'yy.sound', hintsP: 'yy.practiceHints', ndP: 'yy.practiceDets' };
+  const DCOL = [['#c8402a', '赤'], ['#2a6fc8', '青'], ['#2f8a4a', '緑'], ['#d98a1c', '橙'], ['#7a3fa0', '紫']];
+  const TK_NAME = { walk: '徒歩', train: '電車', ship: '船', air: '空', bus: 'バス' };
+  const app = document.getElementById('app');
+  const params = new URLSearchParams(location.search);
+  const verEl = document.getElementById('ver');
+  if (verEl) verEl.textContent = VERSION;
+
+  // ---- 小道具 ----
+  function h(tag, attrs) {
+    const el = document.createElement(tag);
+    for (const k in (attrs || {})) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+    for (let i = 2; i < arguments.length; i++) {
+      const c = arguments[i];
+      if (c == null || c === false) continue;
+      (Array.isArray(c) ? c : [c]).forEach((x) => x != null && x !== false && el.append(x.nodeType ? x : document.createTextNode(String(x))));
+    }
+    return el;
+  }
+  const put = (el, ...xs) => { el.append(...xs.flat().filter((x) => x != null && x !== false)); return el; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const iconById = (id) => ICONS.find((x) => x.id === id) || null;
+  function iconEl(id, size) {
+    const ic = iconById(id);
+    const el = h('span', { class: 'ic' });
+    el.style.width = el.style.height = (size || 22) + 'px';
+    if (ic) el.innerHTML = ic.svg; // 自前の定数 SVG のみ
+    return el;
+  }
+  let toastTimer;
+  function toast(msg, bad) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, bad ? 6000 : 2800);
+  }
+  function fail(e) { console.error(e); toast('エラー: ' + (e && e.message ? e.message : e), true); }
+  const isLocal = (host) => host === 'localhost' || host === '127.0.0.1';
+  function resolveDbUrl() {
+    const o = params.get('db');
+    if (o) {
+      let ok = false;
+      try { ok = isLocal(location.hostname) && isLocal(new URL(o).hostname); } catch (e) { ok = false; }
+      if (ok) return o;
+      console.warn('?db= は localhost でのみ有効です。無視しました');
+    }
+    return DB_URL;
+  }
+  function pid() {
+    let p = localStorage.getItem(LS.pid);
+    if (!p) { const a = new Uint32Array(3); crypto.getRandomValues(a); p = 'p' + Array.from(a, (x) => x.toString(36)).join(''); localStorage.setItem(LS.pid, p); }
+    return p;
+  }
+  function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+  const lcg = (s) => { let x = s >>> 0; return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; };
+  // 試験用: localhost で ?seed= を付けたときだけ、くじの乱数を固定する（本番では効かない）
+  const seedParam = params.get('seed');
+  const lotRnd = seedParam && isLocal(location.hostname) ? lcg(Number(seedParam) >>> 0) : rnd;
+  const nodeName = (id) => (GM.byId[id] ? GM.byId[id].name : '？');
+  const nodeLabel = (id) => (GM.byId[id] ? GM.byId[id].no + ' ' + GM.byId[id].name : '？');
+
+  // ---- 状態 ----
+  const S = {
+    me: pid(), name: localStorage.getItem(LS.name) || '', icon: localStorage.getItem(LS.icon) || '',
+    pass: localStorage.getItem(LS.pass) || '', sound: localStorage.getItem(LS.sound) !== 'off',
+    db: null, tree: null, offset: 0, conn: 'connecting',
+    view: { table: null, st: null, verMismatch: false },
+    busy: {}, screenKey: '', update: null, tick: null, joinMsg: '', editing: false, page: null,
+    fired: {}, toTries: {}, thiefWrote: {}, sel: [], useDouble: false, tentative: null, practice: null, cam: null,
+  };
+  if (!iconById(S.icon) && ICONS.length) { S.icon = ICONS[Math.floor(Math.random() * ICONS.length)].id; localStorage.setItem(LS.icon, S.icon); }
+  if (location.hash.length > 1) {
+    let p = '';
+    try { p = decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { S.joinMsg = '招待リンクが壊れています'; }
+    if (p && p.length >= PASS_MIN) { localStorage.setItem(LS.pass, p); S.pass = p; }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  const serverNow = () => Date.now() + S.offset;
+
+  // ======== 音（Web Audio で作る。iPhone は最初のタップで有効） ========
+  let AC = null;
+  function audio() {
+    if (!S.sound) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!AC) AC = new Ctx();
+      if (AC.state === 'suspended') AC.resume();
+      return AC;
+    } catch (e) { console.warn('音を出せません', e); return null; }
+  }
+  document.addEventListener('pointerdown', () => { if (S.sound) audio(); }, { passive: true });
+  function tone(freq, dur, when, type, vol) {
+    const ac = audio(); if (!ac) return;
+    const t = ac.currentTime + (when || 0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const buzz = (ms) => { try { if (S.sound && navigator.vibrate) navigator.vibrate(ms); } catch (e) { console.warn(e); } };
+  const SFX = {
+    put() { tone(300, 0.08, 0, 'triangle', 0.3); },
+    tick: (last) => tone(last ? 1320 : 880, 0.08, 0, 'square', 0.1),
+    walk() { tone(200, 0.05, 0, 'square', 0.15); tone(200, 0.05, 0.18, 'square', 0.15); },
+    train() { for (let i = 0; i < 4; i++) tone(140, 0.06, i * 0.12, 'sawtooth', 0.12); },
+    ship() { tone(180, 0.6, 0, 'sine', 0.3); },
+    air() { tone(700, 0.4, 0, 'sine', 0.12); tone(900, 0.3, 0.2, 'sine', 0.1); },
+    bus() { tone(330, 0.12, 0, 'square', 0.12); tone(262, 0.2, 0.15, 'square', 0.12); },
+    siren() { for (let i = 0; i < 4; i++) { tone(880, 0.2, i * 0.4, 'sawtooth', 0.12); tone(660, 0.2, i * 0.4 + 0.2, 'sawtooth', 0.12); } buzz([200, 100, 200]); },
+    whistle() { tone(2000, 0.5, 0, 'sine', 0.2); tone(2200, 0.3, 0.5, 'sine', 0.2); buzz(300); },
+    laugh() { [523, 494, 466, 440, 415].forEach((f, i) => tone(f, 0.14, i * 0.16, 'triangle', 0.2)); },
+    card() { tone(600, 0.04, 0, 'square', 0.1); tone(900, 0.06, 0.06, 'square', 0.1); },
+  };
+  function once(key, fn) { if (S.fired[key]) return; S.fired[key] = true; try { fn(); } catch (e) { console.warn(e); } }
+  const sndBtn = document.getElementById('snd');
+  if (sndBtn) {
+    sndBtn.textContent = S.sound ? '🔊' : '🔇';
+    sndBtn.addEventListener('click', () => { S.sound = !S.sound; localStorage.setItem(LS.sound, S.sound ? 'on' : 'off'); sndBtn.textContent = S.sound ? '🔊' : '🔇'; if (S.sound) { audio(); tone(880, 0.1); } });
+  }
+  function banner(title, sub, ms) {
+    if (!document.body) return;
+    const el = h('div', { class: 'banner' }, title, sub ? h('small', { text: sub }) : null);
+    document.body.append(el);
+    setTimeout(() => el.remove(), ms || 3000);
+  }
+
+  // ======== 画面の切り替え ========
+  function show(key, build) {
+    if (key === S.screenKey) { if (S.update) S.update(); return; }
+    S.screenKey = key;
+    S.tick = null;
+    app.replaceChildren();
+    window.scrollTo && window.scrollTo(0, 0);
+    S.update = build(app) || null;
+    if (S.update) S.update();
+  }
+  function connText() {
+    const m = { connecting: 'つないでいます…', connected: 'つながっています', reconnecting: 'つなぎ直しています…', error: '通信エラー' };
+    return (m[S.conn] || '') + ' · ' + VERSION;
+  }
+  async function act(fn, key) {
+    key = key || 'main';
+    if (S.busy[key]) return;
+    S.busy[key] = true;
+    try { return await fn(); } catch (e) { fail(e); } finally { S.busy[key] = false; }
+  }
+  const nameOf = (st, p) => (p === S.me ? 'あなた' : String(st.names[p] || '？'));
+  const detColor = (st, p) => DCOL[Math.max(0, st.dets.indexOf(p)) % DCOL.length];
+
+  function render() {
+    if (S.practice) return renderGame();
+    // あそびかた・練習モードは合言葉なしでも開ける（Firebase を使わない）
+    if (S.page === 'rules') return renderRules();
+    if (S.page === 'practice' && S.name) return renderPracticeSetup();
+    if (!S.name || !S.pass || S.editing) return renderProfile();
+    if (!S.db) { connect().catch(fail); return show('loading', (root) => { put(root, h('p', { class: 'note center', text: 'つないでいます…' })); return null; }); }
+    if (!S.db.ready) return show('loading2', (root) => { const c = h('p', { class: 'note center' }); put(root, c); return () => { c.textContent = connText(); }; });
+    const { table, st, verMismatch } = S.view;
+    if (!table) return renderLobby();
+    if (verMismatch) return show('ver', (root) => { put(root, h('p', { class: 'note center', text: '新しい版があります。ページを読み込み直してください。' })); return null; });
+    if (st.stopped) return show('stopped:' + table.id, (root) => { put(root, h('div', { class: 'card center' }, h('div', { text: 'このゲームの記録が読めません（' + st.stopped + '）。' }), abortButton(table, st))); return null; });
+    return renderGame();
+  }
+  const goPage = (p) => { S.page = p; S.screenKey = ''; render(); };
+
+  // ======== 入口（箱のふた） ========
+  function lid() {
+    return h('div', { class: 'lid' },
+      h('div', { class: 'kicker', text: 'かぞくで追いかけっこ' }),
+      h('div', { class: 'title hd' }, h('ruby', null, '横浜ベイの逃走者', h('rt', { text: 'ランナー' }))),
+      h('div', { class: 'note', style: 'color:#f3efe4', text: '姿を消した怪盗を、探偵チームで追いつめろ' }),
+      h('div', { class: 'facts' }, h('div', null, h('b', { text: '3〜6人' }), 'あそべる人数'), h('div', null, h('b', { text: '8〜12分' }), '1回の時間'), h('div', null, h('b', { text: '45か所' }), '横浜の地図')),
+      h('div', { class: 'wave' }));
+  }
+  function renderProfile() {
+    show('profile', (root) => {
+      const first = !S.name || !S.pass;
+      const nameIn = h('input', { class: 'in', type: 'text', value: S.name, maxlength: 12, placeholder: '例：おばあちゃん', autocomplete: 'nickname' });
+      const passIn = S.pass ? null : h('input', { class: 'in', type: 'text', placeholder: 'ほかの家族ゲームと同じ合言葉', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+      const err = h('div', { class: 'err' });
+      let icon = S.icon;
+      const grid = h('div', { class: 'icons' });
+      const paint = () => grid.replaceChildren(...ICONS.map((ic) => h('button', { class: ic.id === icon ? 'on' : null, onclick: () => { icon = ic.id; paint(); } }, iconEl(ic.id, 36), ic.name)));
+      paint();
+      const save = (needPass) => {
+        const name = nameIn.value.trim().slice(0, 12);
+        if (!name) { err.textContent = 'なまえを入れてください'; return false; }
+        if (passIn) {
+          const p = passIn.value.trim();
+          if (p || needPass) {
+            if (p.length < PASS_MIN) { err.textContent = '合言葉は ' + PASS_MIN + ' 文字以上です。招待リンクから開くのが簡単です'; return false; }
+            S.pass = p; localStorage.setItem(LS.pass, p);
+          }
+        }
+        S.name = name; localStorage.setItem(LS.name, name);
+        S.icon = icon; localStorage.setItem(LS.icon, icon);
+        S.joinMsg = ''; S.editing = false;
+        audio();
+        if (S.db) heartbeat();
+        return true;
+      };
+      const go = (page) => { if (!save(page !== 'practice' && page !== 'rules')) return; S.page = page || null; S.screenKey = ''; if (S.db || page === 'practice' || page === 'rules') render(); else connect().catch(fail); };
+      put(root,
+        first ? lid() : h('div', { class: 'hd', style: 'font-size:22px', text: 'プロフィール' }),
+        h('div', null, h('div', { class: 'cap', text: 'なまえ（12文字まで）' }), nameIn),
+        h('div', null, h('div', { class: 'cap', text: 'コマのアイコン' }), grid),
+        passIn ? h('div', null, h('div', { class: 'cap', text: '合言葉' }), passIn) : null,
+        h('div', { class: 'err', text: S.joinMsg }), err,
+        h('button', { onclick: () => { SFX.card(); go(null); } }, first ? '箱をあけて入る' : 'これでOK'),
+        !first ? h('button', { class: 'link', onclick: () => { S.editing = false; S.screenKey = ''; render(); } }, 'やめる') : null,
+        h('div', { class: 'row' }, h('button', { class: 'sub', style: 'flex:1', onclick: () => go('practice') }, '練習モード'), h('button', { class: 'sub', style: 'flex:1', onclick: () => go('rules') }, 'あそびかた')));
+      return null;
+    });
+  }
+
+  // ======== 接続 ========
+  async function connect() {
+    if (S.connecting) return;
+    S.connecting = true;
+    try {
+      const url = resolveDbUrl();
+      if (S.db) S.db.close();
+      const fk = await F.familyKey(S.pass);
+      S.toTries = {};
+      const db = new F.DbClient(url, fk + '/' + G2.ID);
+      S.db = db; S.conn = 'connecting';
+      db.listen(onTree, (st) => {
+        if (db !== S.db) return;
+        S.conn = st;
+        if (st === 'denied') denied('合言葉が違うか、Firebase のルールにこのゲームが入っていません');
+        render();
+      });
+      heartbeat();
+      render();
+    } finally { S.connecting = false; }
+  }
+  function denied(msg) {
+    if (S.db) S.db.close();
+    S.db = null; S.tree = null;
+    S.pass = ''; localStorage.removeItem(LS.pass);
+    S.joinMsg = msg; S.screenKey = ''; S.page = null;
+  }
+  function heartbeat() {
+    if (!S.db || !S.name) return;
+    const t0 = Date.now();
+    G2.Actions.presence(S.db, S.me, S.name, S.icon).then((res) => {
+      if (res && typeof res.lastSeen === 'number') S.offset = res.lastSeen - (t0 + (Date.now() - t0) / 2);
+      if (S.hbFailing) { S.hbFailing = false; toast('つながりました'); }
+    }, (e) => {
+      if (e instanceof F.DeniedError) {
+        if (S.db && S.db.ready) toast('Firebase のルールにこのゲームの部分がありません。ゲーム仕様書/firebase.rules.json を貼ってください', true);
+        return;
+      }
+      console.error(e);
+      if (!S.hbFailing) { S.hbFailing = true; toast('通信できません。電波を確認してください', true); }
+    });
+  }
+  setInterval(heartbeat, 15000);
+  setInterval(() => { if (S.db) S.db.ensureOpen(70000); }, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !S.db) return;
+    S.db.ensureOpen(30000); heartbeat();
+  });
+  function onTree(tree) {
+    S.tree = tree;
+    try { S.view = G2.derive(tree, GM); } catch (e) { fail(e); }
+    render();
+    runDuty();
+  }
+  const online = () => F.onlinePlayers(S.tree, Date.now(), S.offset);
+
+  // ======== 進め方（オンラインと練習で同じ画面を使う） ========
+  /** いまの状態 {table, st}（練習なら端末の中の記録から） */
+  function cur() {
+    if (S.practice) { const P = S.practice; return { table: { id: P.id, meta: P.meta, log: P.rec.log, picks: P.rec.picks, after: null }, st: E.replay(P.meta, P.rec, GM) }; }
+    return S.view;
+  }
+  const now = () => (S.practice ? Date.now() : serverNow());
+  /** 記録を書く（印が同じあいだだけ、番号を取り合ったら書き直す） */
+  async function writeAct(a, mark) {
+    if (S.practice) {
+      const { st } = cur();
+      if (st.mark !== mark) return false;
+      S.practice.rec.log.push(Object.assign({ p: S.me, f: mark, t: st.start + 100 }, a)); // 練習は時間制限なし（場面の開始からの仮の時刻）
+      afterPracticeWrite();
+      return true;
+    }
+    for (let tries = 0; tries < 4; tries++) {
+      const { table, st } = S.view;
+      if (!table || !st || st.mark !== mark) return false;
+      if (await G2.Actions.act(S.db, table.id, table.log.length, Object.assign({ p: S.me, f: mark }, a))) return true;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    toast('書き込みが混み合っています。もう一度押してください', true);
+    return false;
+  }
+  async function writePick(to) {
+    const { table, st } = cur();
+    if (S.practice) { const P = S.practice; const n = G2.myVersionCount(table, st.t, S.me); ((P.rec.picks[st.t] = P.rec.picks[st.t] || {})[S.me] = P.rec.picks[st.t][S.me] || {})['v' + n] = { to, t: st.start + 50 + n }; afterPracticeWrite(); return true; }
+    return G2.Actions.pick(S.db, table.id, st.t, S.me, G2.myVersionCount(table, st.t, S.me), to);
+  }
+  function secretFor(tid) {
+    const k = 'yy.secret.' + tid;
+    let s = localStorage.getItem(k);
+    if (!s || !Y.isHex(s, 32)) { s = G2.newSecret(rnd); localStorage.setItem(k, s); } // start を書く前に保存（§9.6）
+    return s;
+  }
+
+  // ---- 当番（オンライン）と怪盗の端末の自動の記録 ----
+  let dutyBusy = false, dutyPauseUntil = 0;
+  async function runDuty() {
+    if (S.practice || dutyBusy || Date.now() < dutyPauseUntil) return;
+    const { table, st } = S.view;
+    if (!S.db || !table || !st || st.stopped) return;
+    dutyBusy = true;
+    try {
+      if (st.thief === S.me && !table.after) {
+        const a = G2.thiefDuty(GM, st, secretFor(table.id), serverNow(), rnd);
+        const key = table.id + ':' + st.mark + ':' + (a && a.k);
+        if (a && !S.thiefWrote[key]) { S.thiefWrote[key] = true; if (!(await writeAct(a, st.mark))) S.thiefWrote[key] = false; return; }
+      }
+      const d = G2.duty(S.tree, table, st, serverNow());
+      if (!d) return;
+      const k = table.id + ':' + (d.kind === 'cleanup' ? 'cleanup' : d.f + ':' + d.kind);
+      if ((S.toTries[k] || 0) >= 3) return;
+      if (S.toTries[k]) heartbeat();
+      const wrote = d.kind === 'cleanup' ? await G2.Actions.cleanup(S.db, table.id) : await G2.Actions.act(S.db, table.id, d.i, { p: S.me, k: d.kind, f: d.f });
+      if (wrote) S.toTries[k] = (S.toTries[k] || 0) + 1;
+      else dutyPauseUntil = Date.now() + 1000;
+    } catch (e) {
+      console.warn('進行の書き込みに失敗。4秒後にもう一度', e);
+      dutyPauseUntil = Date.now() + 4000;
+    } finally { dutyBusy = false; }
+  }
+  setInterval(() => { runDuty(); if (S.tick) S.tick(); }, 250);
+
+  // ======== 練習モード ========
+  function renderPracticeSetup() {
+    show('psetup', (root) => {
+      let nd = Number(localStorage.getItem(LS.ndP)) || 3;
+      let hints = localStorage.getItem(LS.hintsP) !== 'off';
+      const seg = h('div', { class: 'row' });
+      const paint = () => {
+        seg.replaceChildren(...[2, 3, 4, 5].map((n) => h('button', { class: n === nd ? 'on' : 'sub', style: 'flex:1', onclick: () => { nd = n; paint(); } }, n + '人')));
+        hb.textContent = 'ヒント: ' + (hints ? 'あり' : 'なし');
+      };
+      const hb = h('button', { class: 'sub', onclick: () => { hints = !hints; paint(); } });
+      paint();
+      put(root, h('div', { class: 'card' },
+        h('div', { class: 'hd', style: 'font-size:22px', text: '練習モード' }),
+        h('div', { class: 'note', text: 'あなたが怪盗。探偵はコンピューターが動かします（ヒントの候補だけを見て追ってきます）。時間制限はありません。' }),
+        h('div', { class: 'cap', text: '探偵の人数' }), seg, hb,
+        h('button', { onclick: () => { localStorage.setItem(LS.ndP, String(nd)); localStorage.setItem(LS.hintsP, hints ? 'on' : 'off'); startPractice(nd, hints); } }, 'はじめる'),
+        h('button', { class: 'link', onclick: () => goPage(null) }, 'もどる')));
+      return null;
+    });
+  }
+  function startPractice(nd, hints) {
+    const r = lotRnd;
+    const dets = Array.from({ length: nd }, (_, i) => 'cpu' + i);
+    const pool = GM.ids.slice(), dstart = {};
+    for (const p of dets) { const i = Math.floor(r() * pool.length); dstart[p] = pool[i]; pool.splice(i, 1); }
+    const names = { [S.me]: S.name || 'あなた' };
+    dets.forEach((p, i) => { names[p] = 'コンピューター' + DCOL[i][1]; });
+    const id = 'practice' + Date.now().toString(36);
+    S.practice = { id, meta: { players: [S.me].concat(dets), names, icons: {}, host: S.me, thief: S.me, dstart, hints, ver: E.ENGINE_VER, createdAt: Date.now() }, rec: { log: [], picks: {} }, rnd: r, secret: G2.newSecret(rnd) };
+    S.screenKey = ''; S.fired = {};
+    render();
+  }
+  /** 練習: 怪盗が書いたあと、コンピューターの探偵が少し待ってから選ぶ。最後は封を開ける */
+  function afterPracticeWrite() {
+    const P = S.practice;
+    const { st } = cur();
+    render();
+    if (st.phase === 'det') {
+      const wait = st.cfg.reveals.includes(st.t) ? 3200 : 1200;
+      setTimeout(() => {
+        if (S.practice !== P) return;
+        const s2 = cur().st;
+        if (s2.phase !== 'det' || s2.t !== st.t) return;
+        const picks = CPU.detPicks(GM, s2, P.rnd, 0.15);
+        let t = s2.start + 10;
+        for (const p of s2.dets) ((P.rec.picks[s2.t] = P.rec.picks[s2.t] || {})[p] = {}).v0 = { to: picks[p], t: t++ };
+        afterPracticeWrite();
+      }, wait);
+    } else if (st.phase === 'thief' || st.phase === 'open' || st.phase === 'final') {
+      const a = G2.thiefDuty(GM, st, P.secret, -Infinity, P.rnd);
+      if (a && (a.k === 'caught' || a.k === 'stuck' || a.k === 'end')) setTimeout(() => { if (S.practice === P && cur().st.mark === st.mark) writeAct(a, st.mark); }, 600);
+    }
+  }
+
+  // ======== 待合室 ========
+  function renderLobby() {
+    show('lobby', (root) => {
+      const pieces = h('div', { class: 'pieces' });
+      const rc = h('div', { class: 'rulecard' });
+      const hintBtn = h('button', { class: 'sub', onclick: () => act(() => G2.Actions.setHints(S.db, !G2.hintsOn(S.tree && S.tree.settings)), 'set') });
+      const startBtn = h('button', { onclick: () => act(async () => {
+        const on = online();
+        if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
+        SFX.card();
+        const r = await G2.Actions.start(S.db, S.tree, on, S.me, GM, lotRnd, serverNow());
+        if (r === false) toast('ほかの人が先にくばりました');
+      }, 'start') }, 'カードをくばる');
+      const shareBtn = h('button', { class: 'sub', style: 'min-height:44px;font-size:14px', onclick: () => {
+        const url = location.origin + location.pathname + '#' + encodeURIComponent(S.pass);
+        if (navigator.share) navigator.share({ title: '横浜ベイの逃走者', text: '「横浜ベイの逃走者」で遊ぼう', url }).catch((e) => console.warn('共有をやめました', e));
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('リンクをコピーしました'), () => toast('コピーできませんでした', true));
+        else toast('この端末ではリンクを送れません', true);
+      } }, 'リンクを送る');
+      const count = h('div', { style: 'font-weight:900' });
+      const conn = h('div', { class: 'note center' });
+      put(root,
+        h('div', { class: 'row' }, h('div', { class: 'hd', style: 'font-size:22px', text: '待合室' }), h('div', { class: 'row' }, shareBtn, h('button', { class: 'sub', style: 'min-height:44px', 'aria-label': 'プロフィール', onclick: () => { S.editing = true; S.screenKey = ''; render(); } }, iconEl(S.icon, 22)))),
+        h('div', { class: 'table' }, h('div', { class: 'mat' }, count, pieces, rc,
+          h('div', { class: 'center' }, h('div', { class: 'rolecard' }, '？', h('small', { text: '役カード' })), h('div', { style: 'font-size:13px;margin-top:6px', text: 'くばると、怪盗がくじで1人決まります。' })))),
+        hintBtn, startBtn,
+        h('div', { class: 'note center', text: '待合室のだれでも「カードをくばる」を押せます。' }),
+        h('div', { class: 'row' }, h('button', { class: 'sub', style: 'flex:1', onclick: () => goPage('practice') }, '練習モード'), h('button', { class: 'sub', style: 'flex:1', onclick: () => goPage('rules') }, 'あそびかた')),
+        conn);
+      return () => {
+        const on = online();
+        if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
+        const n = on.length;
+        count.textContent = 'テーブルについた人 ' + n + '人（3〜6人で遊べます）';
+        pieces.replaceChildren(...on.map((p, i) => h('div', { class: 'piece' }, h('span', { class: 'pc', style: 'background:' + DCOL[i % DCOL.length][0] }, iconEl(p.icon, 24)), p.name + (p.pid === S.me ? '（あなた）' : ''))));
+        const d = Math.max(2, Math.min(5, n - 1)), cfg = Y.settingsFor(d);
+        rc.replaceChildren(h('div', { class: 'hd', text: 'ルールカード（' + (d + 1) + '人用・自動）' }),
+          h('div', { class: 'r' }, h('span', { text: 'やくわり' }), h('b', { text: '怪盗1人・探偵' + d + '人' })),
+          h('div', { class: 'r' }, h('span', { text: 'ターン数' }), h('b', { text: cfg.turns + 'ターン' })),
+          h('div', { class: 'r' }, h('span', { text: '居場所が出る' }), h('b', { text: cfg.reveals.join('・') + 'ターン目' })),
+          h('div', { class: 'r' }, h('span', { text: '2回動ける札' }), h('b', { text: cfg.doubles + '枚' })));
+        hintBtn.textContent = 'ヒント（怪盗がいるかもしれない場所）: ' + (G2.hintsOn(S.tree && S.tree.settings) ? '出す' : '出さない');
+        startBtn.textContent = n > Y.CONFIG.maxPlayers ? '6人までです（いま' + n + '人）' : n < Y.CONFIG.minPlayers ? 'あと' + (Y.CONFIG.minPlayers - n) + '人を待っています' : 'カードをくばる（' + n + '人）';
+        startBtn.disabled = n < Y.CONFIG.minPlayers || n > Y.CONFIG.maxPlayers;
+        conn.textContent = connText();
+      };
+    });
+  }
+  setInterval(() => { if (S.screenKey === 'lobby' && S.update) S.update(); }, 5000);
+
+  // ======== あそびかた ========
+  function renderRules() {
+    show('rules', (root) => {
+      const card = (n, title, ...body) => h('div', { class: 'card rules' }, h('h3', { class: 'hd', text: n + '  ' + title }), ...body);
+      const tr = (c) => h('tr', null, ...c.map((x) => h('td', { text: x })));
+      put(root, h('div', { class: 'hd', style: 'font-size:22px', text: 'あそびかた' }),
+        card(1, 'やくわり', h('p', { text: '怪盗は1人。のこりは全員、探偵チーム。だれが怪盗になるかは、くじで決まります。' })),
+        card(2, '怪盗はかくれて逃げる', h('p', { text: '怪盗の居場所は本人にしか見えません。みんなに見えるのは「何に乗って動いたか」だけ。ただし4ターンごとに居場所が地図に出ます。2回動ける札を使うと、続けて2回動けます。' })),
+        card(3, '探偵は相談して追う', h('p', { text: '怪盗が動いたあと、探偵は全員いっしょに動きます。声を出して作戦を立てましょう。行き先をえらんで「決定」。同じ場所は先に決定した人が優先です。うすい黄色の名札は、怪盗がいるかもしれない場所です。' })),
+        card(4, '乗り物', h('table', null, h('tr', null, h('th', { text: '乗り物' }), h('th', { text: '怪盗' }), h('th', { text: '探偵' })),
+          tr(['徒歩（となりへ）', '○', '○']), tr(['電車', '2駅先まで', 'となりの駅']), tr(['船（シーバス）', '○', '○']), tr(['ロープウェイ（空）', '○', '×']), tr(['シャトルバス', '○', '×']))),
+        card(5, '勝ち負け', h('p', { text: '探偵が怪盗と同じ場所に入れば「つかまえた！」で探偵の勝ち。決まったターン数を逃げ切れば怪盗の勝ち。ターン数や札の枚数は人数に合わせて自動で決まります。' })),
+        h('div', { class: 'note', text: '怪盗の居場所は、怪盗の端末だけが知る合言葉で「封」をして記録します。終わったときに封を開けて、全員の端末でうそがないか確かめます。' }),
+        h('button', { class: 'sub', onclick: () => goPage(null) }, 'とじる'));
+      return null;
+    });
+  }
+
+  // ======== 地図 ========
+  /** 地図の部品。update(opts) で重ね絵を描き直す。opts: {reach:[id], poss:[id], pieces:[{at,color,letter}], ring:id, route:[id], selected:[id]} */
+  function mapView(onTap) {
+    const box = h('div', { class: 'mapbox' });
+    const inner = h('div', { class: 'mapinner' });
+    const base = h('div'); base.innerHTML = MAPSVG; // 原本の地図の絵（自前の定数）
+    const over = h('div');
+    inner.append(base, over);
+    box.append(inner);
+    const cam = S.cam || { x: 0, y: 0, s: 0.4 };
+    S.cam = cam;
+    const apply = () => { inner.style.transform = 'translate(' + cam.x + 'px,' + cam.y + 'px) scale(' + cam.s + ')'; };
+    const size = () => ({ w: box.clientWidth || 360, h: box.clientHeight || 460 });
+    const clamp = () => { const { w, h: hh } = size(); cam.s = Math.max(Math.min(w / 1000, hh / 2200) * 0.95, Math.min(2.2, cam.s)); cam.x = Math.min(w * 0.5, Math.max(w * 0.5 - 1000 * cam.s, cam.x)); cam.y = Math.min(hh * 0.5, Math.max(hh * 0.5 - 2200 * cam.s, cam.y)); };
+    const fit = () => { const { w, h: hh } = size(); cam.s = Math.min(w / 1000, hh / 2200); cam.x = (w - 1000 * cam.s) / 2; cam.y = (hh - 2200 * cam.s) / 2; apply(); };
+    const focus = (ids) => {
+      const pts = ids.map((i) => GM.byId[i]).filter(Boolean);
+      if (!pts.length) return;
+      const { w, h: hh } = size();
+      const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+      const bw = Math.max(320, Math.max(...xs) - Math.min(...xs) + 200), bh = Math.max(320, Math.max(...ys) - Math.min(...ys) + 200);
+      cam.s = Math.min(1.2, Math.min(w / bw, hh / bh));
+      cam.x = w / 2 - ((Math.min(...xs) + Math.max(...xs)) / 2) * cam.s; cam.y = hh / 2 - ((Math.min(...ys) + Math.max(...ys)) / 2) * cam.s;
+      clamp(); apply();
+    };
+    // 指で拡大・移動（1本指で移動、2本指で拡大）。PC はホイールで拡大
+    const pts = new Map();
+    let moved = 0, last = null;
+    box.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; last = null; try { if (box.setPointerCapture) box.setPointerCapture(e.pointerId); } catch (x) { console.warn(x); } });
+    box.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) { cam.x += e.clientX - prev.x; cam.y += e.clientY - prev.y; moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y); }
+      else if (pts.size === 2) {
+        const [a, b] = Array.from(pts.values());
+        const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        if (last) {
+          const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0 };
+          const k = d / last.d, ox = mx - r.left, oy = my - r.top;
+          const ns = Math.max(0.15, Math.min(2.2, cam.s * k));
+          cam.x = ox - (ox - cam.x) * (ns / cam.s) + (mx - last.mx); cam.y = oy - (oy - cam.y) * (ns / cam.s) + (my - last.my); cam.s = ns;
+        }
+        last = { d, mx, my }; moved = 99;
+      }
+      clamp(); apply();
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) last = null; };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('wheel', (e) => { e.preventDefault(); const r = box.getBoundingClientRect(); const ox = e.clientX - r.left, oy = e.clientY - r.top; const ns = Math.max(0.15, Math.min(2.2, cam.s * (e.deltaY < 0 ? 1.15 : 0.87))); cam.x = ox - (ox - cam.x) * (ns / cam.s); cam.y = oy - (oy - cam.y) * (ns / cam.s); cam.s = ns; clamp(); apply(); }, { passive: false });
+    box.addEventListener('click', (e) => {
+      if (moved > 10 || !onTap) return;
+      const t = e.target && e.target.closest ? e.target.closest('[data-node]') : null;
+      if (t) onTap(t.getAttribute('data-node'));
+    });
+    const tools = h('div', { class: 'maptools' }, h('button', { class: 'sub', onclick: (e) => { e.stopPropagation && e.stopPropagation(); fit(); } }, '全体図を見る'));
+    box.append(tools);
+    apply();
+    const update = (o) => {
+      o = o || {};
+      const reach = new Set(o.reach || []), poss = new Set(o.poss || []), sel = new Set(o.selected || []);
+      let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 2200" width="1000" height="2200">';
+      if (o.route && o.route.length > 1) s += '<polyline points="' + o.route.map((i) => GM.byId[i].x + ',' + GM.byId[i].y).join(' ') + '" fill="none" stroke="#c8402a" stroke-width="8" stroke-dasharray="14 10" stroke-linecap="round"/>';
+      for (const n of MAP.nodes) {
+        const r = reach.has(n.id), p = poss.has(n.id), se = sel.has(n.id);
+        s += '<g data-node="' + esc(n.id) + '" style="cursor:pointer">';
+        if (p) s += '<rect x="' + (n.x - 56) + '" y="' + (n.y + 18) + '" width="112" height="26" rx="8" fill="#fbe9a8" stroke="#c9a227" stroke-width="2"/>';
+        if (r) s += '<circle cx="' + n.x + '" cy="' + n.y + '" r="30" fill="none" stroke="' + (se ? '#14233a' : '#f2b632') + '" stroke-width="' + (se ? 9 : 7) + '"/>';
+        s += '<circle cx="' + n.x + '" cy="' + n.y + '" r="18" fill="#fffdf6" stroke="#14233a" stroke-width="3"/>';
+        s += '<text x="' + n.x + '" y="' + (n.y + 6) + '" text-anchor="middle" font-size="17" font-weight="900" fill="#14233a">' + n.no + '</text>';
+        s += '<text x="' + n.x + '" y="' + (n.y + 37) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#14233a">' + esc(n.name) + '</text>';
+        s += '<circle cx="' + n.x + '" cy="' + n.y + '" r="34" fill="transparent"/></g>';
+      }
+      if (o.ring) { const n = GM.byId[o.ring]; if (n) s += '<circle cx="' + n.x + '" cy="' + n.y + '" r="44" fill="none" stroke="#c8402a" stroke-width="8"><animate attributeName="r" from="30" to="90" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" from="1" to="0" dur="1.4s" repeatCount="indefinite"/></circle>'; }
+      for (const pc of o.pieces || []) {
+        const n = GM.byId[pc.at]; if (!n) continue;
+        s += '<g transform="translate(' + (n.x + (pc.dx || 0)) + ',' + (n.y - 26 + (pc.dy || 0)) + ')"><circle r="17" fill="' + pc.color + '" stroke="#fff" stroke-width="4"/><text y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">' + esc(pc.letter) + '</text></g>';
+      }
+      s += '</svg>';
+      over.innerHTML = s;
+    };
+    return { el: box, update, fit, focus };
+  }
+
+  // ======== 対局 ========
+  function abortButton(table, st) {
+    if (S.practice) return h('button', { class: 'link', onclick: () => { S.practice = null; S.screenKey = ''; S.page = null; render(); } }, '練習をやめる');
+    return h('button', { class: 'link', onclick: () => act(async () => {
+      if (!confirm('このゲームを中止して、' + st.players.length + '人の画面を待合室に戻します。いいですか？')) return;
+      const done = await G2.Actions.abort(S.db, table.id);
+      if (!done) toast('ほかの人がもう待合室に戻しています');
+    }) }, 'ゲームを中止して待合室に戻す');
+  }
+  function timerEl() {
+    const left = h('span', { style: 'font-weight:900;min-width:76px;text-align:right' }), fill = h('i'), bar = h('div', { class: 'timebar' }, fill);
+    let last = null;
+    const upd = (st, beep) => {
+      if (S.practice || st.deadline == null || st.phase === 'final') { left.textContent = ''; bar.style.display = 'none'; return; }
+      bar.style.display = '';
+      const ms = Math.max(0, st.deadline - now()), sec = Math.ceil(ms / 1000);
+      left.textContent = 'のこり' + sec + '秒';
+      fill.style.width = Math.max(0, Math.min(100, ms / st.limit * 100)) + '%';
+      bar.classList.toggle('hot', sec <= 5);
+      if (beep && sec !== last && sec <= 5 && sec >= 1) SFX.tick(sec === 1);
+      last = sec;
+    };
+    return { el: h('div', { class: 'row' }, bar, left), upd };
+  }
+  const trailEl = (st) => h('div', { class: 'trail' }, ...st.trail.flatMap((x) => x.tk.map((t, i) => h('span', { class: 'tk ' + t + (x.at && i === x.tk.length - 1 ? ' rev' : ''), text: x.t + ' ' + TK_NAME[t] + (x.at && i === x.tk.length - 1 ? '・' + nodeName(x.at) : '') }))));
+  function piecesOf(st, thiefAt) {
+    const out = st.dets.map((p) => ({ at: st.pos[p], color: detColor(st, p)[0], letter: detColor(st, p)[1] }));
+    if (thiefAt) out.push({ at: thiefAt, color: '#111', letter: '怪', dy: -6 });
+    return out;
+  }
+  const lastReveal = (st) => { for (let i = st.trail.length - 1; i >= 0; i--) if (st.trail[i].at) return st.trail[i]; return null; };
+  const nextReveal = (st) => st.cfg.reveals.find((t) => t > st.t || (t === st.t && st.phase === 'thief'));
+
+  function renderGame() {
+    const { table } = cur();
+    show('game:' + table.id, (root) => {
+      const head = h('div');
+      const tbar = timerEl();
+      const map = mapView((id) => tapNode(id));
+      const body = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+      const foot = h('div', { class: 'center' });
+      put(root, head, tbar.el, map.el, body, foot);
+      let lastMark = null, lastSig = '';
+      setTimeout(() => { const { st } = cur(); if (st) map.focus(focusIds(st)); }, 0);
+      return () => {
+        const { table, st } = cur();
+        if (!table || !st) return;
+        const meThief = st.thief === S.me, meDet = st.dets.includes(S.me);
+        const secret = meThief ? (S.practice ? S.practice.secret : secretFor(table.id)) : null;
+        const thiefAt = meThief && st.seals.length ? E.thiefPos(GM, st, secret) : null;
+        if (st.mark !== lastMark) { onNewMark(table, st, lastMark, thiefAt); lastMark = st.mark; map.focus(focusIds(st, thiefAt)); }
+        // 見出し
+        const turnText = st.phase === 'start' ? 'はじまり' : st.phase === 'final' ? '結果' : 'ターン ' + st.t + ' / ' + st.cfg.turns;
+        const nr = nextReveal(st);
+        head.replaceChildren(h('div', { class: 'row' }, h('div', { class: 'hd', style: 'font-size:20px', text: turnText }),
+          h('div', { class: 'note', style: 'font-weight:800', text: st.phase === 'final' ? '' : nr ? (nr === st.t ? 'このターンは公開' : '次の公開まで あと' + (nr - st.t) + 'ターン') : 'もう公開はありません' })),
+          h('div', { class: 'cap', text: '怪盗の足あと' }), st.trail.length ? trailEl(st) : h('div', { class: 'note', text: 'まだありません' }));
+        // 地図
+        const showHints = st.phase !== 'final' && !meThief && (st.dets.includes(S.me) || !meThief) && table.meta.hints;
+        const o = { pieces: piecesOf(st, st.phase === 'final' && st.result && st.result.route ? st.result.route[st.result.route.length - 1].at : thiefAt), poss: showHints ? st.poss : [] };
+        if (st.phase === 'start' && meThief) o.reach = GM.ids.filter((i) => !st.dets.map((p) => st.pos[p]).includes(i));
+        if (st.phase === 'thief' && meThief && thiefAt) o.reach = reachThief(st, S.useDouble && S.sel.length === 1 ? S.sel[0][1] : thiefAt).map((m) => m[1]);
+        if (st.phase === 'det' && meDet && !(st.picks[S.me] && st.picks[S.me].to)) o.reach = GM.det[st.pos[S.me]].filter((v) => !st.dets.filter((q) => q !== S.me).map((q) => st.pos[q]).includes(v));
+        o.selected = S.sel.map((x) => x[1]).concat(S.tentative ? [S.tentative] : []);
+        const lr = lastReveal(st);
+        if (lr && lr.t === st.t && st.phase === 'det') o.ring = lr.at;
+        if (st.phase === 'final' && st.result && st.result.route) o.route = st.result.route.map((x) => x.at);
+        const sig = JSON.stringify(o);
+        if (sig !== lastSig) { lastSig = sig; map.update(o); }
+        // 本文
+        body.replaceChildren(...phaseBody(table, st, meThief, meDet, thiefAt));
+        foot.replaceChildren(abortButton(table, st), S.practice ? null : h('div', { class: 'note', text: connText() }));
+        S.tick = () => { const c = cur(); if (c.st) tbar.upd(c.st, (c.st.phase === 'thief' && meThief) || (c.st.phase === 'det' && meDet)); };
+        S.tick();
+      };
+    });
+  }
+  function focusIds(st, thiefAt) {
+    if (st.phase === 'final' && st.result && st.result.route) return st.result.route.map((x) => x.at);
+    const lr = lastReveal(st);
+    if (st.phase === 'det' && lr && lr.t === st.t) return [lr.at];
+    if (st.thief === S.me && thiefAt) return [thiefAt];
+    if (st.dets.includes(S.me)) return [st.pos[S.me]];
+    return st.dets.map((p) => st.pos[p]);
+  }
+  /** 場面が変わったときの演出 */
+  function onNewMark(table, st, prev, thiefAt) {
+    S.sel = []; S.useDouble = false; S.tentative = null;
+    if (prev == null) once('role:' + table.id, () => { SFX.card(); banner(st.thief === S.me ? 'あなたは怪盗' : st.dets.includes(S.me) ? 'あなたは探偵（' + detColor(st, S.me)[1] + '）' : '観戦中', st.thief === S.me ? '姿を隠して逃げきろう' : '怪盗は ' + nameOf(st, st.thief), 2600); });
+    if (st.phase === 'det') {
+      const tr = st.trail[st.trail.length - 1];
+      if (tr) once('mv:' + table.id + st.mark, () => { (SFX[tr.tk[tr.tk.length - 1]] || SFX.walk)(); });
+      if (tr && tr.at) once('rev:' + table.id + st.mark, () => { SFX.siren(); const nr = st.cfg.reveals.find((t) => t > st.t); banner('怪盗はここだ', nodeName(tr.at) + '（' + tr.tk.map((t) => TK_NAME[t]).join('→') + 'で来ました）' + (nr ? '　次の公開は' + nr + 'ターン目' : ''), 3000); });
+    }
+    if (st.phase === 'thief' && prev && prev.startsWith('det')) once('dm:' + table.id + st.mark, () => SFX.put());
+    if (st.phase === 'final' && st.result) once('res:' + table.id, () => { if (st.result.winner === 'det') SFX.whistle(); else if (st.result.winner === 'thief') SFX.laugh(); });
+  }
+  function reachThief(st, at) { return Y.thiefMoves(GM, at, st.dets.map((p) => st.pos[p])); }
+  /** 地図のタップ（場面に合わせて選ぶ） */
+  function tapNode(id) {
+    const { table, st } = cur();
+    if (!st) return;
+    if (st.phase === 'start' && st.thief === S.me) { S.tentative = id; render(); return; }
+    if (st.phase === 'thief' && st.thief === S.me) {
+      const secret = S.practice ? S.practice.secret : secretFor(table.id);
+      const at = S.useDouble && S.sel.length === 1 ? S.sel[0][1] : E.thiefPos(GM, st, secret);
+      const opts = reachThief(st, at).filter((m) => m[1] === id);
+      if (opts.length) { chooseThief(opts[0]); return; }
+    }
+    if (st.phase === 'det' && st.dets.includes(S.me)) { if (GM.det[st.pos[S.me]].includes(id)) { S.tentative = id; render(); } }
+  }
+  /** 怪盗の行き先をえらぶ。札を使うときは1回目→2回目の順（2回目まで選んだら、次のタップは1回目から選び直し） */
+  function chooseThief(m) {
+    S.sel = S.useDouble && S.sel.length === 1 ? [S.sel[0], m] : [m];
+    render();
+  }
+
+  function phaseBody(table, st, meThief, meDet, thiefAt) {
+    const out = [];
+    const who = st.thief === S.me ? '怪盗（あなた）' : nameOf(st, st.thief);
+    if (st.phase === 'start') {
+      if (meThief) {
+        const spots = GM.ids.filter((i) => !st.dets.map((p) => st.pos[p]).includes(i));
+        const sel = h('select', { class: 'in', onchange: () => { S.tentative = sel.value || null; render(); } }, h('option', { value: '', text: '場所をえらぶ' }), ...spots.map((i) => h('option', { value: i, text: nodeLabel(i) })));
+        sel.value = S.tentative || '';
+        out.push(h('div', { class: 'card' }, h('div', { class: 'hd', text: 'はじめの場所をえらんでください' }), h('div', { class: 'note', text: '探偵のコマを見て、遠くを選ぶのがコツ。地図をタップしても選べます。' }), sel,
+          h('button', { disabled: !S.tentative, onclick: () => act(() => writeAct(E.makeStart(S.practice ? S.practice.secret : secretFor(table.id), S.tentative), st.mark), 'w') }, S.tentative ? nodeName(S.tentative) + 'からはじめる' : 'はじめの場所をえらぶ')));
+      } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: who + 'がはじめの場所を選んでいます' }), h('div', { class: 'note', text: '探偵のはじめの場所はくじで決まりました。' })));
+    } else if (st.phase === 'thief') {
+      if (meThief && thiefAt) {
+        const from = S.useDouble && S.sel.length === 1 ? S.sel[0][1] : thiefAt; // 札の2回目は1回目の行き先から
+        const opts = reachThief(st, from);
+        const destBtns = h('div', { class: 'dests' }, ...opts.map((m) => h('button', { class: S.sel.some((x) => x[0] === m[0] && x[1] === m[1]) ? 'sel' : 'sub', onclick: () => chooseThief(m) }, GM.byId[m[1]].no + ' ' + nodeName(m[1]) + '（' + TK_NAME[m[0]] + '）')));
+        const canDouble = st.doublesLeft > 0;
+        out.push(h('div', { class: 'card' },
+          h('div', { class: 'hd', text: '怪盗（あなた）の番　いまは ' + nodeName(thiefAt) }),
+          h('div', { class: 'note', text: S.useDouble ? (S.sel.length ? '2回目の行き先をえらぶ（' + nodeName(S.sel[0][1]) + 'から）' : '1回目の行き先をえらぶ') : '行き先をえらんで「ここへ動く」。乗り物だけがみんなに見えます。' }),
+          destBtns,
+          canDouble ? h('button', { class: S.useDouble ? 'on' : 'sub', onclick: () => { S.useDouble = !S.useDouble; S.sel = []; SFX.card(); render(); } }, '2回動ける札（のこり' + st.doublesLeft + '枚）' + (S.useDouble ? ' 使う' : '')) : null,
+          h('button', { class: 'shu', disabled: !(S.sel.length === (S.useDouble ? 2 : 1)), onclick: () => act(() => writeAct(E.makeMove(st, S.practice ? S.practice.secret : secretFor(table.id), S.sel), st.mark), 'w') }, S.sel.length ? S.sel.map((m) => nodeName(m[1])).join(' → ') + ' へ動く' : 'ここへ動く'),
+          st.cfg.reveals.includes(st.t) ? h('div', { class: 'err', text: 'このターンは動いたあとの居場所がみんなに出ます' }) : null));
+      } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: who + 'が動いています…' }), meDet ? h('div', { class: 'note', text: '探偵どうしで相談しておこう。' }) : null));
+    } else if (st.phase === 'det') {
+      if (meDet) {
+        const pk = st.picks[S.me] || {};
+        const decided = pk.status === 'ok' && pk.to;
+        const others = st.dets.filter((q) => q !== S.me).map((q) => st.pos[q]);
+        const dests = GM.det[st.pos[S.me]].filter((v) => !others.includes(v));
+        out.push(h('div', { class: 'card' },
+          h('div', { class: 'hd', text: detColor(st, S.me)[1] + 'の探偵（あなた）の番　いまは ' + nodeName(st.pos[S.me]) }),
+          decided ? h('div', { style: 'font-weight:800', text: '決定: ' + (pk.to === st.pos[S.me] ? 'ここにとどまる' : nodeName(pk.to)) + '（全員がそろうまで選び直せます）' }) : h('div', { class: 'note', text: '黄色い輪の場所へ動けます。えらんで「決定」。うすい黄色の名札は怪盗がいるかもしれない場所。' }),
+          pk.status === 'taken' && !decided ? h('div', { class: 'err', text: '先に選ばれた場所です。ほかを選んでください' }) : null,
+          h('div', { class: 'dests' }, ...dests.map((v) => h('button', { class: S.tentative === v ? 'sel' : 'sub', onclick: () => { S.tentative = v; render(); } }, GM.byId[v].no + ' ' + nodeName(v))),
+            h('button', { class: S.tentative === 'stay' ? 'sel' : 'sub', onclick: () => { S.tentative = 'stay'; render(); } }, 'ここにとどまる')),
+          h('button', { disabled: !S.tentative, onclick: () => act(async () => { const ok = await writePick(S.tentative); if (ok) { SFX.put(); S.tentative = null; } }, 'pick') }, S.tentative ? '決定（' + (S.tentative === 'stay' ? 'とどまる' : nodeName(S.tentative)) + '）' : '決定')));
+      } else out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: '探偵が相談しています…' })));
+      out.push(h('div', { class: 'note center', text: '決定: ' + st.dets.map((q) => detColor(st, q)[1] + (st.picks[q] && st.picks[q].status === 'ok' ? '✓' : '…')).join('　') }));
+    } else if (st.phase === 'open') {
+      out.push(h('div', { class: 'card center' }, h('div', { class: 'hd', text: '最後のターンが終わりました' }), h('div', { class: 'note', text: '怪盗の封を開けて、逃げ道を確かめています…' })));
+    } else if (st.phase === 'final') out.push(...resultBody(table, st));
+    return out;
+  }
+  function resultBody(table, st) {
+    const r = st.result || {};
+    const why = {
+      caught: (r.by ? (r.by === S.me ? 'あなた' : detColor(st, r.by)[1] + 'の探偵') + 'が、' : '') + (r.at ? nodeName(r.at) + 'で' : '') + '怪盗をつかまえました。探偵チームの勝ち。',
+      noneLeft: '怪盗の逃げ場がなくなりました（つかまえた！）。探偵チームの勝ち。',
+      stuck: '怪盗は動ける場所がありませんでした。探偵チームの勝ち。',
+      escaped: '怪盗は' + st.cfg.turns + 'ターン逃げ切りました。怪盗の勝ち。',
+      foul: '怪盗の記録に食い違いがありました（' + (r.foul || '') + '）。探偵チームの勝ち。',
+      lost: '怪盗の封が開けられませんでした（通信が切れた）。探偵チームの勝ち。',
+      aborted: '怪盗の通信が切れたので中止しました。',
+    }[r.why] || '';
+    const title = r.winner === 'det' ? (r.why === 'caught' || r.why === 'noneLeft' ? 'つかまえた！' : '探偵チームの勝ち') : r.winner === 'thief' ? '逃げ切り！' : '中止';
+    const out = [h('div', { class: 'card center' }, r.t ? h('div', { class: 'note', text: r.t + 'ターン目' }) : null, h('div', { class: 'hd big', style: 'color:var(--shu)', text: title }), h('div', { text: why }))];
+    if (r.route) out.push(h('div', { class: 'card' }, h('div', { class: 'cap', text: '怪盗の逃げ道' }), h('div', { class: 'route' }, ...r.route.map((x) => h('div', null, h('b', { text: String(x.t) }), h('span', { text: x.tk ? TK_NAME[x.tk] : 'はじめ' }), h('span', { text: nodeName(x.at) }))))));
+    else if (r.winner === 'det') out.push(h('div', { class: 'note center', text: '怪盗の封が届くと、逃げ道がここに出ます。' }));
+    if (S.practice) out.push(h('button', { onclick: () => { const P = S.practice; startPractice(P.meta.players.length - 1, P.meta.hints); } }, 'もう一度（練習）'));
+    else if (st.players.includes(S.me)) {
+      out.push(h('button', { onclick: () => act(async () => {
+        const on = online(); if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
+        const res = await G2.Actions.after(S.db, S.tree, table.id, 'again', S.me, on, GM, lotRnd, serverNow());
+        if (res === false) toast('ほかの人が先に押しました');
+      }, 'after') }, 'もう一度'));
+      out.push(h('button', { class: 'sub', onclick: () => act(async () => { const res = await G2.Actions.after(S.db, S.tree, table.id, 'lobby', S.me, online(), GM, lotRnd, serverNow()); if (res === false) toast('ほかの人が先に押しました'); }, 'after') }, '待合室へ'));
+    }
+    return out;
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
